@@ -19,6 +19,8 @@ Each canonical event binds its payload with `payload_sha256`, an origin signatur
 
 Permissions are enforced by the host with role positions, channel overrides, timeouts, and anti-escalation checks: a moderator cannot assign roles at or above their rank or grant permissions they do not hold. Remote moderation actions are forwarded to the host, validated there, and recorded as events.
 
+**Actor signatures.** Clients with a published identity key sign content event intents (`message.created`, `message.edited`, `message.deleted`, `reaction.added`, `reaction.removed`) with Ed25519. The signed core commits to `type`, `actor`, `channel_id`, and `payload_sha256` — fields the client knows before submitting — while server-assigned ordering fields stay out of it. Home servers and hosts verify the signature, participants and hosts preserve it in the canonical event, and the client shows a signed-message indicator.
+
 ## End-to-end encrypted DMs
 
 ### MLS
@@ -79,4 +81,3 @@ Client sessions use short-lived access tokens and rotating refresh tokens bound 
 - **Metadata privacy** — sealed sender and traffic-analysis resistance are research items.
 - **Restricted channel E2EE** — community channels are server-trusted in v0.2; E2EE for restricted channels is a reserved extension.
 - **Media E2EE & SFU** — voice media is transport-encrypted WebRTC; end-to-end media encryption and SFU scale-out are not implemented.
-- **Actor signatures** — optional client-side identity-key signatures on content events are specified; enforcement policy and broad client support remain future work.

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Federation — Linoa Docs</title>
+    <meta name="description" content="Linoa federation: signed server-to-server requests, remote membership, visibility stubs, server blocklists, and host migration." />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header docs-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img src="/assets/img/icon-192.png" alt="" width="32" height="32" />
+          <span>Linoa</span>
+          <span class="brand-sub">Docs</span>
+        </a>
+        <nav class="nav-links" data-nav aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/#principles">Principles</a>
+          <a href="/#architecture">Architecture</a>
+          <a href="/docs/">Docs</a>
+          <a href="https://github.com/Linoa-pc" rel="noopener">GitHub ↗</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-small" href="/ja/" lang="ja">日本語</a>
+          <a class="btn btn-solid btn-small" href="/docs/self-hosting.html">Self-host</a>
+          <button class="menu-btn" type="button" data-menu-toggle aria-label="Toggle menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" data-docs-sidebar>
+        <a class="docs-back" href="/">← linoa-pc.github.io</a>
+        <div class="side-group">
+          <h4>Getting started</h4>
+          <a href="/docs/">Introduction</a>
+          <a href="/docs/architecture.html">Architecture</a>
+          <a href="/docs/federation.html" class="active">Federation</a>
+        </div>
+        <div class="side-group">
+          <h4>Protocol</h4>
+          <a href="/docs/protocol.html">Protocol v0.2</a>
+          <a href="/docs/security.html">Security &amp; privacy</a>
+          <a href="/docs/voice.html">Voice &amp; video</a>
+        </div>
+        <div class="side-group">
+          <h4>Running</h4>
+          <a href="/docs/self-hosting.html">Self-hosting</a>
+        </div>
+        <div class="side-group">
+          <h4>Project</h4>
+          <a href="/docs/roadmap.html">Roadmap</a>
+          <a href="/docs/contributing.html">Contributing</a>
+        </div>
+      </aside>
+
+      <main class="docs-main" id="main">
+        <div class="doc-mobile-nav">
+          <button type="button" data-docs-toggle aria-expanded="false">☰ Docs menu</button>
+          <span>Documentation</span>
+        </div>
+        <div class="docs-breadcrumb">Docs <span>/</span> Federation</div>
+        <article class="docs-content">
+          <h1>Federation</h1>
+          <p class="doc-lead">
+            Linoa uses host-based federation: the host server is the single writer for a community, and participant servers
+            exchange signed events with it. The design keeps ordering simple, prevents hosts from fabricating remote
+            users' messages, and includes a signed exit path for moving a community to another host.
+          </p>
+
+          <h2>The model</h2>
+          <p>
+            A community's <code>authority</code> is <code>{"mode":"host","host":"server-a.example","replicas":[]}</code>.
+            Only <code>mode: "host"</code> is valid in protocol v0.2; <code>"replicated"</code> is reserved for a future
+            version. The host:
+          </p>
+          <ul>
+            <li>validates candidate events submitted by participant servers;</li>
+            <li>assigns <code>seq</code> and <code>event_id</code> atomically;</li>
+            <li>adds the authority signature and appends the event to the canonical log;</li>
+            <li>delivers events to participants and serves pull catch-up streams;</li>
+            <li>decides membership, permissions, and visibility.</li>
+          </ul>
+          <p>
+            A participant server keeps a local replica for its own members, submits origin-signed candidates from local
+            users, and reads from the replica when the host is temporarily unreachable.
+          </p>
+
+          <h2>Signed server-to-server requests</h2>
+          <p>
+            Federation requests use the <code>linoa-s2s-v1</code> signature scheme. The caller sends its server name, key
+            ID, timestamp, protocol version, and a signature over the request method, path, query, and body hash. The
+            receiver:
+          </p>
+          <ol>
+            <li>rejects callers on its federation blocklist with <code>403 server_blocked</code>;</li>
+            <li>fetches and verifies the caller's signed descriptor, including key continuity across rotations;</li>
+            <li>checks the timestamp is within the allowed window and rejects replayed signatures;</li>
+            <li>verifies the key was valid at the event timestamp when verifying events.</li>
+          </ol>
+          <p>
+            Server descriptors include a permanent key history with active, retired, and revoked keys and rotation
+            proofs. A lost or compromised key requires a new root key and explicit operator re-trust; peers never
+            silently auto-trust a broken continuity chain.
+          </p>
+
+          <h2>Joining a remote community</h2>
+          <ol>
+            <li>A user on server B resolves a community handle through their home server, which discovers the host through WebFinger and the host descriptor.</li>
+            <li>B sends a signed join request with the user's profile and optional invite code or message.</li>
+            <li>The host applies the community's join policy: open joins immediately, approval queues a request, invite requires a valid code.</li>
+            <li>On acceptance, B stores the community descriptor, pulls the event stream, and fetches the member list.</li>
+            <li>Local users can now view and act in the community; every write is submitted to the host as a candidate event.</li>
+          </ol>
+
+          <h2>Visibility and stubs</h2>
+          <p>
+            Community sequences are contiguous for every participant, but not every server is allowed to see every
+            channel. Restricted channels and unsubscribed channels are represented by <strong>redacted stubs</strong>:
+          </p>
+          <pre><code>{ "community_id": "com_01...", "seq": 128, "type": "redacted" }</code></pre>
+          <p>
+            A stub keeps sequence continuity without revealing content or even the event type. Stubs are not canonical
+            events and are never stored as events. Channel history is loaded lazily through the channel history endpoint
+            for audience servers only.
+          </p>
+
+          <h2>Delivery and catch-up</h2>
+          <p>
+            The host pushes events and stubs to participants via signed <code>/federation/v1/inbox</code> deliveries. The
+            inbox is at-least-once; receivers deduplicate by event ID and sequence position. Pulling
+            <code>/federation/v1/communities/{id}/events?since=</code> always converges, so missed pushes are repaired on
+            the next sync cycle.
+          </p>
+          <p>
+            Host-originated moderation and authority events are signed by the host. Content events
+            (<code>message.*</code>, <code>reaction.*</code>, and author-issued deletes) must have an origin server equal
+            to the actor's home server and a valid origin signature. That is the core anti-fabrication property: a host
+            cannot invent a message attributed to a remote user without that user's home server key.
+          </p>
+
+          <h2>Remote profiles and media</h2>
+          <p>
+            Profiles are fetched from the user's home server via <code>GET /federation/v1/users/{localpart}</code>.
+            Avatars are fetched separately over signed federation and proxied by the client's home server, so browsers
+            never contact arbitrary foreign origins. Profile changes are also propagated as
+            <code>member.profile_updated</code> events to every community the user belongs to.
+          </p>
+
+          <h2>Server blocklists</h2>
+          <p>
+            Server administrators can block a remote server. Incoming signed federation requests from a blocked server
+            are rejected before processing, and the admin page exposes list, add, and unblock operations. The reference
+            implementation enforces blocking on the receiving side; outbound peer-side filtering remains an area for
+            hardening.
+          </p>
+
+          <h2 id="host-migration">Host migration</h2>
+          <p>
+            Host-based authority should not become lock-in. The protocol defines an operator-driven migration from an old
+            host to a new host:
+          </p>
+          <ol>
+            <li>The old host freezes the community so no new events are accepted.</li>
+            <li>The prospective new host signs a <code>linoa.authority_accept.v1</code> acceptance statement.</li>
+            <li>The old host exports the community state as a signed <code>linoa-community-export/1</code> bundle.</li>
+            <li>The new host imports the bundle and commits a <code>community.authority_changed</code> event carrying the new authority and the acceptance proof.</li>
+            <li>The old host starts returning <code>301 moved</code> responses pointing at the new host; participant servers follow the move and switch their replicas to the new authority.</li>
+          </ol>
+          <p>
+            Invites, members, roles, events, and the community's sequence history are preserved. Migration mitigates
+            lifecycle lock-in; it is not equivocation detection, which remains a future concern.
+          </p>
+
+          <h2>Federation API summary</h2>
+          <table>
+            <thead>
+              <tr><th>Method &amp; path</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>GET /federation/v1/communities/{id}</code></td><td>Community descriptor</td></tr>
+              <tr><td><code>POST /federation/v1/communities/{id}/join</code></td><td>Request membership for a local user</td></tr>
+              <tr><td><code>POST /federation/v1/communities/{id}/events</code></td><td>Submit a candidate event</td></tr>
+              <tr><td><code>GET /federation/v1/communities/{id}/events?since=</code></td><td>Pull events and stubs</td></tr>
+              <tr><td><code>POST /federation/v1/inbox</code></td><td>Push deliveries</td></tr>
+              <tr><td><code>GET /federation/v1/users/{localpart}</code></td><td>Public actor profile</td></tr>
+              <tr><td><code>GET /federation/v1/users/{localpart}/avatar</code></td><td>Actor avatar bytes</td></tr>
+              <tr><td><code>POST /federation/v1/communities/{id}/migration/accept</code></td><td>Sign authority acceptance</td></tr>
+              <tr><td><code>POST /federation/v1/communities/{id}/migration/import</code></td><td>Import state at the new host</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <nav class="doc-pager" aria-label="Pagination">
+          <a href="/docs/architecture.html" class="prev">
+            <span class="pager-label">← Previous</span>
+            <span class="pager-title">Architecture</span>
+          </a>
+          <a href="/docs/protocol.html" class="next">
+            <span class="pager-label">Next →</span>
+            <span class="pager-title">Protocol v0.2</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom" style="border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> Studio NØSa · Linoa is free software under AGPL-3.0.</span>
+        <span><a href="https://github.com/Linoa-pc" rel="noopener">GitHub</a> · <a href="/">linoa-pc.github.io</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

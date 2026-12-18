@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Security &amp; privacy — Linoa Docs</title>
+    <meta name="description" content="Linoa security and privacy model: MLS end-to-end encryption, device verification, DM consent, server hardening, and future work." />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header docs-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img src="/assets/img/icon-192.png" alt="" width="32" height="32" />
+          <span>Linoa</span>
+          <span class="brand-sub">Docs</span>
+        </a>
+        <nav class="nav-links" data-nav aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/#principles">Principles</a>
+          <a href="/#architecture">Architecture</a>
+          <a href="/docs/">Docs</a>
+          <a href="https://github.com/Linoa-pc" rel="noopener">GitHub ↗</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-small" href="/ja/" lang="ja">日本語</a>
+          <a class="btn btn-solid btn-small" href="/docs/self-hosting.html">Self-host</a>
+          <button class="menu-btn" type="button" data-menu-toggle aria-label="Toggle menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" data-docs-sidebar>
+        <a class="docs-back" href="/">← linoa-pc.github.io</a>
+        <div class="side-group">
+          <h4>Getting started</h4>
+          <a href="/docs/">Introduction</a>
+          <a href="/docs/architecture.html">Architecture</a>
+          <a href="/docs/federation.html">Federation</a>
+        </div>
+        <div class="side-group">
+          <h4>Protocol</h4>
+          <a href="/docs/protocol.html">Protocol v0.2</a>
+          <a href="/docs/security.html" class="active">Security &amp; privacy</a>
+          <a href="/docs/voice.html">Voice &amp; video</a>
+        </div>
+        <div class="side-group">
+          <h4>Running</h4>
+          <a href="/docs/self-hosting.html">Self-hosting</a>
+        </div>
+        <div class="side-group">
+          <h4>Project</h4>
+          <a href="/docs/roadmap.html">Roadmap</a>
+          <a href="/docs/contributing.html">Contributing</a>
+        </div>
+      </aside>
+
+      <main class="docs-main" id="main">
+        <div class="doc-mobile-nav">
+          <button type="button" data-docs-toggle aria-expanded="false">☰ Docs menu</button>
+          <span>Documentation</span>
+        </div>
+        <div class="docs-breadcrumb">Docs <span>/</span> Security &amp; privacy</div>
+        <article class="docs-content">
+          <h1>Security &amp; privacy</h1>
+          <p class="doc-lead">
+            Linoa keeps two security models separate. Community channels are server-trusted and protected by signed
+            logs, permissions, and accountability. Private conversations are end-to-end encrypted with MLS, and servers
+            only relay ciphertext.
+          </p>
+
+          <h2>Trust boundaries</h2>
+          <table>
+            <thead>
+              <tr><th>Adversary</th><th>What they can do</th><th>What still holds</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Malicious community host</strong></td>
+                <td>Control a community's canonical log, membership, and authority signature.</td>
+                <td>Origin signatures prevent attributing fabricated content to remote users; participant servers detect tampering; host migration provides an exit; E2EE DMs are unaffected.</td>
+              </tr>
+              <tr>
+                <td><strong>Compromised home server</strong></td>
+                <td>Control sessions, key package distribution, and message relay.</td>
+                <td>Identity keys with device certificates expose injected devices; users can verify and revoke devices; E2EE conversation content stays private unless a device key is compromised.</td>
+              </tr>
+              <tr>
+                <td><strong>Passive network observer</strong></td>
+                <td>Observe traffic metadata.</td>
+                <td>HTTPS/WSS protects transport; federation requests are signed and replay-protected; E2EE payloads are opaque end to end.</td>
+              </tr>
+              <tr>
+                <td><strong>Lost device</strong></td>
+                <td>Read messages that device decrypted.</td>
+                <td>Revoking the device removes its MLS leaves on future key rotations; encrypted backup allows recovery of history with the passphrase.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>Community channel integrity</h2>
+          <p>
+            Each canonical event binds its payload with <code>payload_sha256</code>, an origin signature from the actor's
+            home server, and an authority signature from the host. The host verifies origin signatures, actor/origin class
+            rules, and permissions before assigning a sequence number. Redaction replaces payload bytes with a marker
+            while leaving signatures intact, so deletion is verifiable rather than a silent rewrite.
+          </p>
+          <p>
+            Permissions are enforced by the host with role positions, channel overrides, timeouts, and anti-escalation
+            checks: a moderator cannot assign roles at or above their rank or grant permissions they do not hold. Remote
+            moderation actions are forwarded to the host, validated there, and recorded as events.
+          </p>
+
+          <h2>End-to-end encrypted DMs</h2>
+          <h3>MLS</h3>
+          <p>
+            Linoa uses <strong>MLS (RFC 9420)</strong> with the cipher suite
+            <code>MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519</code>. Each device has an MLS credential of the form
+            <code>handle#device_id</code>. Group state is advanced by commits; the server never receives group secrets.
+          </p>
+          <h3>Identity and device keys</h3>
+          <ul>
+            <li>Each device generates its own signing and key-package material and publishes a device certificate.</li>
+            <li>A user may register a long-term <strong>identity key</strong> (<code>ikey_</code>) that cross-signs device certificates.</li>
+            <li>Clients can display identity-key and device fingerprints, verify device certificates locally, and remember trust snapshots. A key change surfaces a warning rather than silently re-trusting.</li>
+          </ul>
+          <h3>Sequencer and mailboxes</h3>
+          <p>
+            Each conversation has a <strong>sequencer</strong> — the creator's home server — that assigns contiguous
+            <code>envelope_seq</code> numbers to encrypted envelopes. Key packages are claimed explicitly and
+            idempotently, with rate limits and a last-resort fallback. Delivery fans out to recipient home servers and
+            per-device mailboxes; devices acknowledge envelopes so the server can manage retention without reading
+            content.
+          </p>
+          <h3>Membership and device changes</h3>
+          <p>
+            Adding or removing a member, or removing a device, produces a new MLS commit. Revoking a device also removes
+            its leaf from the user's conversations so future updates are not encrypted to it. Removing a device cannot
+            retract messages it already decrypted.
+          </p>
+          <h3>DM consent</h3>
+          <p>
+            Inbound DMs honor a per-user <code>dm_policy</code>: <code>open</code>, <code>requests</code> (quarantine
+            unknown senders), or <code>closed</code>. Quarantined envelopes are held in a request queue that the recipient
+            can accept or reject; blocking a peer rejects future envelopes with <code>403 dm_blocked</code>. Consent is
+            enforced on envelope metadata without decrypting content.
+          </p>
+
+          <h2>Encrypted attachments and backup</h2>
+          <p>
+            DM attachments are encrypted on the client with AES-GCM. The ciphertext is uploaded as an opaque blob to the
+            server; the key, IV, and content hash travel only inside the MLS application message. The server stores bytes
+            it cannot read and serves them back to conversation participants.
+          </p>
+          <p>
+            E2EE state can be backed up as a passphrase-encrypted blob stored on the server:
+          </p>
+          <ul>
+            <li>Key derivation: PBKDF2-SHA256 with 600,000 iterations.</li>
+            <li>Encryption: AES-GCM-256 with associated data <code>linoa-e2ee-backup/1:&lt;handle&gt;</code>.</li>
+            <li>The server stores only opaque bytes; anyone with the passphrase can restore the E2EE store, including identity keys, MLS group state, and DM history.</li>
+          </ul>
+          <div class="callout warn">
+            <strong>No key escrow</strong>
+            Password recovery restores account access, not E2EE history. Without a device or a backup passphrase, lost
+            E2EE history cannot be recovered by the server.
+          </div>
+
+          <h2>Server and federation hardening</h2>
+          <ul>
+            <li><strong>Permanent server identity</strong> — server name is pinned on first boot and cannot be changed via API.</li>
+            <li><strong>Key history</strong> — active, retired, and revoked keys stay in the descriptor; rotation uses a signed transition proof with an overlap window; revocation creates a new root that peers must re-trust manually.</li>
+            <li><strong>Replay protection</strong> — signed federation requests and events are checked for timestamp window and replay.</li>
+            <li><strong>Blocklists</strong> — blocked servers are rejected at the federation boundary.</li>
+            <li><strong>Media safety</strong> — media responses use <code>nosniff</code>, attachment disposition, and sandbox CSP; avatars and icons are fetched only through Linoa endpoints, never arbitrary external URLs.</li>
+            <li><strong>Push privacy</strong> — wake payloads are content-free; the client discovers changes by syncing after a wake. Push endpoint validation blocks private, loopback, and link-local destinations.</li>
+            <li><strong>Admin controls</strong> — server admin endpoints require the admin role; sensitive actions are recorded in the audit log, and server backups include a consistent database snapshot, identity/keys, VAPID keys, and media.</li>
+          </ul>
+
+          <h2>Authentication</h2>
+          <p>
+            Client sessions use short-lived access tokens and rotating refresh tokens bound to devices. Optional TOTP MFA
+            protects login with a challenge flow and recovery codes. Passwords are hashed with a memory-hard KDF;
+            changing a password revokes other sessions. Device revocation removes sessions and E2EE device keys.
+          </p>
+
+          <h2>Known limitations and future work</h2>
+          <ul>
+            <li><strong>Host equivocation</strong> — a malicious host can show different logs to different participants. Shared checkpoints or transparency gossip are future work.</li>
+            <li><strong>Key transparency</strong> — identity-key and device-certificate distribution still relies on home servers; fingerprint verification is the current mitigation.</li>
+            <li><strong>Account migration</strong> — identity keys are reserved as the anchor for moving between home servers, but the migration protocol is not defined yet.</li>
+            <li><strong>Metadata privacy</strong> — sealed sender and traffic-analysis resistance are research items.</li>
+            <li><strong>Restricted channel E2EE</strong> — community channels are server-trusted in v0.2; E2EE for restricted channels is a reserved extension.</li>
+            <li><strong>Media E2EE &amp; SFU</strong> — voice media is transport-encrypted WebRTC; end-to-end media encryption and SFU scale-out are not implemented.</li>
+            <li><strong>Actor signatures</strong> — optional client-side identity-key signatures on content events are specified; enforcement policy and broad client support remain future work.</li>
+          </ul>
+        </article>
+
+        <nav class="doc-pager" aria-label="Pagination">
+          <a href="/docs/protocol.html" class="prev">
+            <span class="pager-label">← Previous</span>
+            <span class="pager-title">Protocol v0.2</span>
+          </a>
+          <a href="/docs/voice.html" class="next">
+            <span class="pager-label">Next →</span>
+            <span class="pager-title">Voice &amp; video</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom" style="border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> Studio NØSa · Linoa is free software under AGPL-3.0.</span>
+        <span><a href="https://github.com/Linoa-pc" rel="noopener">GitHub</a> · <a href="/">linoa-pc.github.io</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

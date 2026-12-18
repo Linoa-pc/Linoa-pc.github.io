@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Roadmap — Linoa Docs</title>
+    <meta name="description" content="Linoa roadmap and implementation status: protocol v0.2, federation, MLS E2EE, voice, and future work." />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header docs-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img src="/assets/img/icon-192.png" alt="" width="32" height="32" />
+          <span>Linoa</span>
+          <span class="brand-sub">Docs</span>
+        </a>
+        <nav class="nav-links" data-nav aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/#principles">Principles</a>
+          <a href="/#architecture">Architecture</a>
+          <a href="/docs/">Docs</a>
+          <a href="https://github.com/Linoa-pc" rel="noopener">GitHub ↗</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-small" href="/ja/" lang="ja">日本語</a>
+          <a class="btn btn-solid btn-small" href="/docs/self-hosting.html">Self-host</a>
+          <button class="menu-btn" type="button" data-menu-toggle aria-label="Toggle menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" data-docs-sidebar>
+        <a class="docs-back" href="/">← linoa-pc.github.io</a>
+        <div class="side-group">
+          <h4>Getting started</h4>
+          <a href="/docs/">Introduction</a>
+          <a href="/docs/architecture.html">Architecture</a>
+          <a href="/docs/federation.html">Federation</a>
+        </div>
+        <div class="side-group">
+          <h4>Protocol</h4>
+          <a href="/docs/protocol.html">Protocol v0.2</a>
+          <a href="/docs/security.html">Security &amp; privacy</a>
+          <a href="/docs/voice.html">Voice &amp; video</a>
+        </div>
+        <div class="side-group">
+          <h4>Running</h4>
+          <a href="/docs/self-hosting.html">Self-hosting</a>
+        </div>
+        <div class="side-group">
+          <h4>Project</h4>
+          <a href="/docs/roadmap.html" class="active">Roadmap</a>
+          <a href="/docs/contributing.html">Contributing</a>
+        </div>
+      </aside>
+
+      <main class="docs-main" id="main">
+        <div class="doc-mobile-nav">
+          <button type="button" data-docs-toggle aria-expanded="false">☰ Docs menu</button>
+          <span>Documentation</span>
+        </div>
+        <div class="docs-breadcrumb">Docs <span>/</span> Roadmap</div>
+        <article class="docs-content">
+          <h1>Roadmap</h1>
+          <p class="doc-lead">
+            Linoa is built in phases: first a single-server MVP, then host-based federation, encrypted DMs, voice, and
+            finally distributed authority and ecosystem work. This page summarizes design targets and current progress.
+          </p>
+
+          <h2>Phase 0 — Protocol specification</h2>
+          <p>
+            <strong>Status:</strong> v0.2 draft complete; community review and a final v0.2 text remain open.
+          </p>
+          <ul>
+            <li>Initial protocol draft covering identity, events, client API, gateway, federation, sync, E2EE, extensions, and security considerations.</li>
+            <li>v0.2 revision: verifiable redaction, origin signatures, origin epochs, visibility stubs, key history, MLS sequencer ordering, KeyPackage claims, DM consent, role hierarchy, lifecycle, host migration, push, discovery, and voice signaling.</li>
+            <li>JSON schemas and examples published with the specification.</li>
+          </ul>
+
+          <h2>Phase 1 — Single-server MVP</h2>
+          <p>
+            <strong>Status:</strong> working reference implementation covers the core MVP and beyond.
+          </p>
+          <ul>
+            <li><strong>Server (Go, SQLite):</strong> accounts, sessions, devices, password recovery, TOTP MFA, recovery codes, account deletion.</li>
+            <li>Communities, channels, categories, roles with position hierarchy, channel permission overrides, timeouts, kick/ban, invites and approval joins.</li>
+            <li>Messages, reactions, edits, verified deletion/redaction, attachments, avatars, icons, read state, idempotency keys, search, pins, and threads.</li>
+            <li>Signed event log with Ed25519 server keys, key history, rotation, and revocation recovery CLI.</li>
+            <li>WebSocket gateway with community streams, channel subscriptions, typing, and read-state updates.</li>
+            <li>Standalone admin page with users, communities, invites, federation blocklist, settings, metrics, audit log, and server backup download.</li>
+            <li><strong>Client (React/TypeScript):</strong> messaging, replies, threads, mentions (including roles), search, unread state, notifications, themes, offline cache, multi-account switching, and PWA support.</li>
+          </ul>
+
+          <h2>Phase 2 — Host-based federation</h2>
+          <p>
+            <strong>Status:</strong> implemented and covered by multi-server integration tests.
+          </p>
+          <ul>
+            <li>Signed server-to-server requests with replay protection and descriptor key-continuity checks.</li>
+            <li>Remote membership joins, leaves, approval flow, and remote administration forwarding.</li>
+            <li>Origin-signed event submission, inbox delivery, pull catch-up, retries, and visibility stubs.</li>
+            <li>Federated attachments, media proxying, remote profiles/avatars, and profile update events.</li>
+            <li>Federation server blocklist and remote invite resolution.</li>
+            <li>Operator-driven host migration: freeze, signed acceptance, export/import, <code>community.authority_changed</code> commit, old-host <code>301 moved</code>, and participant switch.</li>
+            <li>Pinned messages, threads, search, and voice signaling across servers.</li>
+          </ul>
+
+          <h2>Phase 3 — E2EE private conversations</h2>
+          <p>
+            <strong>Status:</strong> MLS DMs implemented with the reference client; hardening and interop work continues.
+          </p>
+          <ul>
+            <li>MLS (RFC 9420) with the <code>MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519</code> cipher suite.</li>
+            <li>Identity keys, device keys, certificates, device verification, and trust snapshots.</li>
+            <li>KeyPackage publish/claim with idempotency, rate limits, and last-resort fallback.</li>
+            <li>Per-conversation sequencer, opaque envelopes, per-device mailboxes and acknowledgements.</li>
+            <li>1:1 and group DMs, membership/device changes via commits, DM policy and message requests, peer blocking.</li>
+            <li>Client-side encrypted DM attachments and passphrase-encrypted E2EE backup/restore.</li>
+            <li>1:1 DM voice/video calls signaled inside MLS application messages.</li>
+          </ul>
+
+          <h2>Phase 4 — Voice &amp; video</h2>
+          <p>
+            <strong>Status:</strong> WebRTC mesh with host-authoritative signaling works; SFU and media E2EE remain future work.
+          </p>
+          <ul>
+            <li>Host-authoritative voice rooms and gateway signaling with signed federation relay.</li>
+            <li>WebRTC mesh audio/video, mute/deafen, screen sharing, speaking detection.</li>
+            <li>Push-to-talk, per-participant volume, noise suppression, and device selection.</li>
+            <li>Server-issued time-limited TURN credentials.</li>
+            <li>Future: SFU for larger calls, group DM calls, media E2EE, and recording considerations.</li>
+          </ul>
+
+          <h2>Phase 5 — Distributed communities &amp; ecosystem</h2>
+          <p>
+            <strong>Status:</strong> reserved in protocol v0.2; not yet implemented.
+          </p>
+          <ul>
+            <li>Replicated community authority (<code>authority.mode = "replicated"</code>), multi-replica delivery, failover, and authority changes.</li>
+            <li>Host equivocation detection, checkpoints, and transparency/gossip mechanisms.</li>
+            <li>Sequencer handoff for E2EE conversations.</li>
+            <li>Account migration between home servers anchored by identity keys.</li>
+            <li>Custom emoji, stickers, bots, webhooks, and richer ecosystem features.</li>
+            <li>Mobile push relays (FCM/APNs), native app polish, third-party server implementations, and a published conformance suite.</li>
+          </ul>
+
+          <h2>How to read this roadmap</h2>
+          <p>
+            Phases describe design scope rather than strict release dates. Some later-phase capabilities are already
+            present because the data model and protocol made them possible early, while other earlier items continue to
+            receive hardening. Progress is tracked in the open source repositories; see
+            <a href="/docs/contributing.html">Contributing</a> to get involved.
+          </p>
+        </article>
+
+        <nav class="doc-pager" aria-label="Pagination">
+          <a href="/docs/self-hosting.html" class="prev">
+            <span class="pager-label">← Previous</span>
+            <span class="pager-title">Self-hosting</span>
+          </a>
+          <a href="/docs/contributing.html" class="next">
+            <span class="pager-label">Next →</span>
+            <span class="pager-title">Contributing</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom" style="border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> Studio NØSa · Linoa is free software under AGPL-3.0.</span>
+        <span><a href="https://github.com/Linoa-pc" rel="noopener">GitHub</a> · <a href="/">linoa-pc.github.io</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

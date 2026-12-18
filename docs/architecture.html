@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Architecture — Linoa Docs</title>
+    <meta name="description" content="Linoa architecture: clients, home servers, community hosts, participant replicas, event logs, and signed federation." />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header docs-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img src="/assets/img/icon-192.png" alt="" width="32" height="32" />
+          <span>Linoa</span>
+          <span class="brand-sub">Docs</span>
+        </a>
+        <nav class="nav-links" data-nav aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/#principles">Principles</a>
+          <a href="/#architecture">Architecture</a>
+          <a href="/docs/">Docs</a>
+          <a href="https://github.com/Linoa-pc" rel="noopener">GitHub ↗</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-small" href="/ja/" lang="ja">日本語</a>
+          <a class="btn btn-solid btn-small" href="/docs/self-hosting.html">Self-host</a>
+          <button class="menu-btn" type="button" data-menu-toggle aria-label="Toggle menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" data-docs-sidebar>
+        <a class="docs-back" href="/">← linoa-pc.github.io</a>
+        <div class="side-group">
+          <h4>Getting started</h4>
+          <a href="/docs/">Introduction</a>
+          <a href="/docs/architecture.html" class="active">Architecture</a>
+          <a href="/docs/federation.html">Federation</a>
+        </div>
+        <div class="side-group">
+          <h4>Protocol</h4>
+          <a href="/docs/protocol.html">Protocol v0.2</a>
+          <a href="/docs/security.html">Security &amp; privacy</a>
+          <a href="/docs/voice.html">Voice &amp; video</a>
+        </div>
+        <div class="side-group">
+          <h4>Running</h4>
+          <a href="/docs/self-hosting.html">Self-hosting</a>
+        </div>
+        <div class="side-group">
+          <h4>Project</h4>
+          <a href="/docs/roadmap.html">Roadmap</a>
+          <a href="/docs/contributing.html">Contributing</a>
+        </div>
+      </aside>
+
+      <main class="docs-main" id="main">
+        <div class="doc-mobile-nav">
+          <button type="button" data-docs-toggle aria-expanded="false">☰ Docs menu</button>
+          <span>Documentation</span>
+        </div>
+        <div class="docs-breadcrumb">Docs <span>/</span> Architecture</div>
+        <article class="docs-content">
+          <h1>Architecture</h1>
+          <p class="doc-lead">
+            Linoa separates identity, community authority, and message delivery. Users keep a home server for their
+            account; each community has a host server with the canonical log; participant servers keep replicas for their
+            own members.
+          </p>
+
+          <h2>Components</h2>
+          <table>
+            <thead>
+              <tr><th>Component</th><th>Responsibility</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Linoa Client</strong></td>
+                <td>Web, PWA, desktop/mobile shell. UI, local storage, E2EE key management, notifications, and WebRTC media.</td>
+              </tr>
+              <tr>
+                <td><strong>Linoa Server</strong></td>
+                <td>Reference Go server. Accounts, sessions, communities, permissions, storage, gateway, and admin tooling.</td>
+              </tr>
+              <tr>
+                <td><strong>Linoa Protocol</strong></td>
+                <td>Implementation-independent wire specification for identity, events, client API, gateway, E2EE, and voice signaling.</td>
+              </tr>
+              <tr>
+                <td><strong>Linoa Federation</strong></td>
+                <td>Signed server-to-server transport: community descriptors, join/leave, event submission, delivery, catch-up, media, and migration.</td>
+              </tr>
+              <tr>
+                <td><strong>Linoa Voice</strong></td>
+                <td>Host-authoritative room signaling over the gateway and federation, with WebRTC carrying media peer-to-peer or through TURN.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>Server roles</h2>
+          <h3>Home server</h3>
+          <p>
+            The only server a client connects to. It authenticates the user, stores their account and devices, receives
+            outbound events for communities, holds the E2EE mailbox and key packages, and acts as the egress point for
+            federation. A server can be the home server for many users and the host for any number of communities at the
+            same time.
+          </p>
+          <h3>Community host</h3>
+          <p>
+            The authority for one community. The host validates candidate events submitted by participants, assigns
+            <code>seq</code> and <code>event_id</code>, adds the host's authority signature, appends the event to the
+            canonical log, and fans it out to participant servers. For communities hosted locally, the home server and
+            host are the same server.
+          </p>
+          <h3>Participant server</h3>
+          <p>
+            A server with at least one local user who is a member of a remote-hosted community. It keeps a replica of the
+            community, submits origin-signed candidate events on behalf of its local users, pulls missing sequences,
+            retries deliveries, and can serve reads while the host is unavailable.
+          </p>
+
+          <div class="callout">
+            <strong>Rule of thumb</strong>
+            Clients talk only to their home server. Home servers never move when a user joins a remote community; only
+            community authority can move, through the signed host migration procedure.
+          </div>
+
+          <h2>Canonical ordering</h2>
+          <p>
+            Each community has a contiguous sequence starting at 1. The first event is <code>community.created</code>.
+            Sequence numbers are assigned by the host atomically with append; every participant observes the same event
+            (or a redacted stub) at a given sequence.
+          </p>
+          <p>
+            Events also carry an origin identifier — <code>(origin_server, origin_epoch, origin_seq)</code> — which
+            deduplicates submissions and survives retries. If an origin server restores an old backup and reuses an
+            origin sequence for different content, the host answers <code>409 origin_seq_conflict</code> and the origin
+            rotates its epoch before retrying.
+          </p>
+
+          <h2>Event flow</h2>
+          <p>A typical remote-authored message moves through the system like this:</p>
+          <ol>
+            <li>The client sends a REST request to its home server (<code>POST /api/v1/channels/{id}/messages</code>).</li>
+            <li>The home server validates membership and permissions, signs the candidate with its origin key, and submits it to the community host.</li>
+            <li>The host verifies the origin signature and payload hash, applies permissions, and validates the event.</li>
+            <li>The host appends the event to the log, adds the authority signature, and enqueues deliveries to participant servers.</li>
+            <li>The home server receives the canonical event, verifies the authority signature, stores it in its replica, and broadcasts it over the gateway.</li>
+          </ol>
+
+          <h2>Events and signatures</h2>
+          <p>
+            An event envelope contains its IDs, actor, origin metadata, payload, payload hash, signatures, and optional
+            fields reserved for future authority models. Three signature relationships matter:
+          </p>
+          <ul>
+            <li><strong>Payload integrity</strong> — <code>payload_sha256</code> is the SHA-256 of the JSON Canonicalization Scheme (JCS) representation of the payload.</li>
+            <li><strong>Origin signature</strong> — signed by the actor's home server over the origin core. Hosts verify it before accepting content events, which prevents a host from fabricating messages attributed to remote users.</li>
+            <li><strong>Authority signature</strong> — added by the host after sequencing. It binds the complete event frame for that sequence position.</li>
+          </ul>
+          <p>
+            Signatures commit to the payload hash rather than the payload bytes, which is what makes verifiable redaction
+            possible: a deleted message is replaced with <code>{"redacted": true}</code> while every signature remains
+            valid.
+          </p>
+
+          <h2>Identities and discovery</h2>
+          <p>
+            Handles use the form <code>localpart@server</code>. Users are <code>@localpart@server</code> in display form;
+            communities use <code>!localpart@server</code>. Objects use ULID-based identifiers with type prefixes such as
+            <code>usr_</code>, <code>com_</code>, <code>chn_</code>, and <code>evt_</code>.
+          </p>
+          <p>
+            Server discovery uses two well-known documents: WebFinger for handle lookups and
+            <code>/.well-known/linoa</code> for the signed server descriptor, which publishes endpoints, features, limits,
+            and the server's key history. Server names are permanent identities; the reference server pins the configured
+            name on first boot in <code>server-identity.json</code>.
+          </p>
+
+          <h2>Media</h2>
+          <p>
+            Avatars and community icons are <code>MediaRef</code> objects hosted by the owning server. Clients fetch bytes
+            through media endpoints on their home server, which proxies remote bytes over signed federation. Responses
+            carry <code>X-Content-Type-Options: nosniff</code>, an attachment disposition, and a restrictive CSP; external
+            image URLs are not used.
+          </p>
+
+          <h2>Real-time delivery</h2>
+          <p>
+            Clients keep a WebSocket connection to their home server's gateway. The gateway carries community streams,
+            per-channel subscriptions, presence-free typing signals, read-state updates, and voice signaling. Channel
+            history is loaded lazily via REST; the gateway primarily delivers live, ordered events and subscription
+            state.
+          </p>
+
+          <h2>Security boundaries</h2>
+          <ul>
+            <li><strong>Community channels</strong> are server-trusted. Host authority and permissions are the enforcement point; signatures and origin checks provide accountability and anti-fabrication.</li>
+            <li><strong>Private DMs</strong> are end-to-end encrypted with MLS. Servers see envelope metadata needed for routing and retention, but not message or attachment plaintext.</li>
+            <li><strong>Federation</strong> uses signed HTTP requests with replay protection, key validation windows, and explicit server blocklists.</li>
+            <li><strong>Server admin</strong> endpoints are restricted to the server administrator and record security-sensitive actions in the audit log.</li>
+          </ul>
+        </article>
+
+        <nav class="doc-pager" aria-label="Pagination">
+          <a href="/docs/" class="prev">
+            <span class="pager-label">← Previous</span>
+            <span class="pager-title">Introduction</span>
+          </a>
+          <a href="/docs/federation.html" class="next">
+            <span class="pager-label">Next →</span>
+            <span class="pager-title">Federation</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom" style="border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> Studio NØSa · Linoa is free software under AGPL-3.0.</span>
+        <span><a href="https://github.com/Linoa-pc" rel="noopener">GitHub</a> · <a href="/">linoa-pc.github.io</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Protocol v0.2 — Linoa Docs</title>
+    <meta name="description" content="Linoa Protocol v0.2 overview: identifiers, events, signatures, redaction, federation, E2EE, sync, gateway, and extensions." />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header docs-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img src="/assets/img/icon-192.png" alt="" width="32" height="32" />
+          <span>Linoa</span>
+          <span class="brand-sub">Docs</span>
+        </a>
+        <nav class="nav-links" data-nav aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/#principles">Principles</a>
+          <a href="/#architecture">Architecture</a>
+          <a href="/docs/">Docs</a>
+          <a href="https://github.com/Linoa-pc" rel="noopener">GitHub ↗</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-small" href="/ja/" lang="ja">日本語</a>
+          <a class="btn btn-solid btn-small" href="/docs/self-hosting.html">Self-host</a>
+          <button class="menu-btn" type="button" data-menu-toggle aria-label="Toggle menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" data-docs-sidebar>
+        <a class="docs-back" href="/">← linoa-pc.github.io</a>
+        <div class="side-group">
+          <h4>Getting started</h4>
+          <a href="/docs/">Introduction</a>
+          <a href="/docs/architecture.html">Architecture</a>
+          <a href="/docs/federation.html">Federation</a>
+        </div>
+        <div class="side-group">
+          <h4>Protocol</h4>
+          <a href="/docs/protocol.html" class="active">Protocol v0.2</a>
+          <a href="/docs/security.html">Security &amp; privacy</a>
+          <a href="/docs/voice.html">Voice &amp; video</a>
+        </div>
+        <div class="side-group">
+          <h4>Running</h4>
+          <a href="/docs/self-hosting.html">Self-hosting</a>
+        </div>
+        <div class="side-group">
+          <h4>Project</h4>
+          <a href="/docs/roadmap.html">Roadmap</a>
+          <a href="/docs/contributing.html">Contributing</a>
+        </div>
+      </aside>
+
+      <main class="docs-main" id="main">
+        <div class="doc-mobile-nav">
+          <button type="button" data-docs-toggle aria-expanded="false">☰ Docs menu</button>
+          <span>Documentation</span>
+        </div>
+        <div class="docs-breadcrumb">Docs <span>/</span> Protocol <span>/</span> v0.2</div>
+        <article class="docs-content">
+          <h1>Linoa Protocol v0.2</h1>
+          <p class="doc-lead">
+            Linoa Protocol is the wire specification shared by clients, servers, federation, and voice signaling. It is
+            implementation-independent: the Go server and TypeScript client exist to exercise it, not to define it.
+            Version 0.2 is the current draft.
+          </p>
+
+          <div class="callout">
+            <strong>Specification map</strong>
+            v0.2 is organized into documents for overview, identifiers and discovery, events, server authentication,
+            federation API, client API, gateway, sync and offline behavior, E2EE, versioning/extensions, security
+            considerations, and voice signaling. Machine-readable schemas and examples accompany the prose specification.
+          </div>
+
+          <h2>Identifiers and discovery</h2>
+          <ul>
+            <li><strong>Handles</strong> — users are <code>localpart@server</code>; communities use <code>!localpart@server</code> in display form.</li>
+            <li><strong>Object IDs</strong> — ULID-based IDs with type prefixes: <code>usr_</code>, <code>com_</code>, <code>chn_</code>, <code>rol_</code>, <code>evt_</code>, <code>att_</code>, <code>dev_</code>, <code>ses_</code>, and E2EE prefixes such as <code>ikey_</code>, <code>dkey_</code>, <code>clm_</code>, and <code>env_</code>.</li>
+            <li><strong>WebFinger</strong> — resolves handles to actor/profile endpoints.</li>
+            <li><strong>Server descriptor</strong> — <code>/.well-known/linoa</code> publishes server identity, endpoints, protocol versions, feature flags, limits, and permanent key history.</li>
+            <li><strong>Server names</strong> — host or host:port with normalized lowercase form. A server name is a permanent identity; the reference server refuses to start if the configured name differs from its pinned identity file.</li>
+          </ul>
+
+          <h2>Event model</h2>
+          <p>
+            Community state is an append-only log of signed events. Each event has a contiguous <code>seq</code> within its
+            community and a stable <code>event_id</code>. Message IDs are the event IDs of <code>message.created</code>
+            events. Read state and typing indicators are not events.
+          </p>
+          <pre><code>{
+  "event_id": "evt_01...",
+  "community_id": "com_01...",
+  "seq": 42,
+  "type": "message.created",
+  "actor": "bob@server-b.example",
+  "origin_server": "server-b.example",
+  "origin_epoch": "ep_01...",
+  "origin_seq": 57,
+  "channel_id": "chn_01...",
+  "created_at": "2026-12-17T12:00:00.000Z",
+  "payload": { "content": "Hello" },
+  "payload_sha256": "&lt;64 lowercase hex&gt;",
+  "origin_signature": { "signer": "server-b.example", "key_id": "key_01...", "alg": "ed25519", "value": "..." },
+  "actor_signature": null,
+  "signatures": [{ "role": "authority", "signer": "server-a.example", "key_id": "key_01...", "alg": "ed25519", "value": "..." }]
+}</code></pre>
+          <ul>
+            <li><code>payload_sha256</code> is SHA-256 over the JCS canonical form of <code>payload</code>.</li>
+            <li>The <strong>origin signature</strong> is made by the actor's home server over the origin core, which includes the origin epoch/sequence, channel, timestamp, and payload hash.</li>
+            <li>The <strong>authority signature</strong> is added by the community host after sequencing and binds the full event frame, including both origin and optional actor signatures.</li>
+            <li><strong>Origin epochs</strong> — <code>(origin_server, origin_epoch, origin_seq)</code> deduplicates submissions. On a sequence conflict the origin rotates its epoch and retries.</li>
+          </ul>
+
+          <h2>Verifiable redaction</h2>
+          <p>
+            Deleting a message appends a <code>message.deleted</code> event and replaces the payload of the target
+            <code>message.created</code> event — and every <code>message.edited</code> event targeting it — with exactly
+            <code>{"redacted": true}</code>. Hashes and signatures stay unchanged, so history remains verifiable while the
+            content and attachment blobs are gone. Optional actor signatures and host-policy erasure use the same
+            mechanism.
+          </p>
+
+          <h2>Event types</h2>
+          <table>
+            <thead>
+              <tr><th>Group</th><th>Examples</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Community lifecycle</td><td><code>community.created</code>, <code>updated</code>, <code>deleted</code>, <code>authority_changed</code></td></tr>
+              <tr><td>Channels &amp; roles</td><td><code>channel.created/updated/deleted</code>, <code>role.created/updated/deleted</code></td></tr>
+              <tr><td>Membership</td><td><code>member.joined/left/kicked/banned/unbanned</code>, <code>roles_updated</code>, <code>timed_out</code>, <code>profile_updated</code></td></tr>
+              <tr><td>Messaging</td><td><code>message.created/edited/deleted</code>, <code>reaction.added/removed</code></td></tr>
+              <tr><td>Extensions</td><td><code>x-linoa-pins.pinned/unpinned</code> and other vendor-prefixed events</td></tr>
+            </tbody>
+          </table>
+
+          <h2>Federation API</h2>
+          <p>
+            Federation is a signed HTTPS API under <code>/federation/v1</code>. The host-based model and migration flow are
+            described in the <a href="/docs/federation.html">Federation</a> guide. Key endpoints cover community
+            descriptors, join/leave, candidate event submission, event pull and inbox delivery, media/attachments,
+            profiles and avatars, invites, E2EE envelope delivery, voice signaling, and host migration.
+          </p>
+          <p>
+            Requests carry server identity, key ID, timestamp, signature, and protocol version headers. Replay protection,
+            descriptor key-continuity checks, and validity windows apply to every caller.
+          </p>
+
+          <h2>Client API and gateway</h2>
+          <p>
+            Clients connect only to their home server. The REST API under <code>/api/v1</code> handles authentication,
+            accounts, devices, communities, channels, messages, reactions, attachments, read state, search, E2EE key
+            packages and mailboxes, notification preferences, voice ICE servers, and admin operations.
+          </p>
+          <p>
+            The WebSocket gateway under <code>/gateway/v1</code> provides the real-time stream: the community event
+            stream (events and visibility stubs), per-channel subscriptions, typing indicators, read-state updates, and
+            voice room operations. Clients lazily load channel history through REST and use gateway cursors for live
+            delivery.
+          </p>
+
+          <h2>Sync and offline behavior</h2>
+          <ul>
+            <li>Event sequences are contiguous and ordered; receivers advance a per-community cursor and repair gaps by pulling <code>?since=</code>.</li>
+            <li>Write requests use idempotency keys so retries after timeouts do not create duplicates.</li>
+            <li>Clients can queue outgoing messages locally and flush them with the same idempotency key when connectivity returns.</li>
+            <li>Visibility stubs occupy sequence positions without storing canonical events.</li>
+          </ul>
+
+          <h2>End-to-end encryption</h2>
+          <p>
+            Private 1:1 and group DMs use MLS (RFC 9420) with the cipher suite
+            <code>MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519</code>. Device credentials bind a handle and device ID, while
+            optional user identity keys certify devices. Each conversation has a sequencer that assigns contiguous
+            envelope sequence numbers; envelopes are opaque to servers and delivered to per-device mailboxes with
+            acknowledgements. See <a href="/docs/security.html">Security &amp; privacy</a> for the trust model.
+          </p>
+
+          <h2>Voice signaling</h2>
+          <p>
+            Voice rooms are host-authoritative and in-memory per channel. Gateway operations handle join, joined, peer
+            join/leave, signals, and leave; remote participants are relayed through signed federation routes. Media itself
+            is WebRTC peer-to-peer mesh with optional TURN relay. See <a href="/docs/voice.html">Voice &amp; video</a>.
+          </p>
+
+          <h2>Versioning and extensions</h2>
+          <ul>
+            <li>Descriptors advertise protocol versions and feature flags such as <code>federation.host</code>, <code>federation.participant</code>, <code>e2ee.mls</code>, <code>voice.webrtc</code>, and <code>discovery.directory</code>.</li>
+            <li>Unknown fields and event types are tolerated by design; vendor extensions use <code>x-&lt;vendor&gt;-</code> names.</li>
+            <li>Reserved hooks include <code>authority.mode: "replicated"</code>, <code>causality</code>, <code>actor_signature</code> enforcement, and event-level replica attestations.</li>
+            <li>Breaking changes require a protocol version bump; additive features are negotiated through descriptors and feature flags.</li>
+          </ul>
+
+          <h2>Conformance</h2>
+          <p>
+            The reference implementation treats the specification as normative: Go tests exercise signed descriptors, key
+            rotation and revocation, three-server federation, host migration, MLS relay behavior, voice signaling, and
+            permission enforcement. Third-party implementations are encouraged to validate against the JSON schemas and
+            examples published with the specification.
+          </p>
+        </article>
+
+        <nav class="doc-pager" aria-label="Pagination">
+          <a href="/docs/federation.html" class="prev">
+            <span class="pager-label">← Previous</span>
+            <span class="pager-title">Federation</span>
+          </a>
+          <a href="/docs/security.html" class="next">
+            <span class="pager-label">Next →</span>
+            <span class="pager-title">Security &amp; privacy</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom" style="border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> Studio NØSa · Linoa is free software under AGPL-3.0.</span>
+        <span><a href="https://github.com/Linoa-pc" rel="noopener">GitHub</a> · <a href="/">linoa-pc.github.io</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

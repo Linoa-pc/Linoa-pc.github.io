@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://linoa-pc.github.io/sitemap.xml

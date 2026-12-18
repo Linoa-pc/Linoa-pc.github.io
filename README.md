@@ -8,6 +8,7 @@ Static website for **Linoa** (by Studio NØSa), published with GitHub Pages at
 ```text
 index.html              English landing page
 ja/index.html           Japanese landing page
+ja/docs/                Documentation (Japanese)
 docs/                   Documentation (English)
   index.html            Introduction
   architecture.html     Components, roles, event logs, identities
@@ -48,8 +49,8 @@ Do not open the files via `file://`; absolute asset paths (`/assets/...`) requir
   mint/teal `#8bf3e6` accents, Inter body text and Bricolage Grotesque display headings.
 - Docs pages share the same header, sidebar, footer, and CSS. When adding a docs page, copy an existing
   page's shell and update the sidebar, breadcrumb, content, and pager on every page if navigation changes.
-- English is the primary site language. `ja/index.html` is the Japanese landing page; docs are
-  currently English-first.
+- English and Japanese docs live under `docs/` and `ja/docs/` with matching page names; the
+  language button at the top of each docs page switches to the corresponding page in the other language.
 - All links and assets use root-absolute paths so the site works at `https://linoa-pc.github.io/`.
 
 ## Deployment

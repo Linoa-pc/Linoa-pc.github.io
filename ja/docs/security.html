@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>セキュリティとプライバシー — Linoa Docs</title>
+    <meta name="description" content="Linoaのセキュリティとプライバシー：MLSエンドツーエンド暗号化、デバイス検証、DM同意、サーバー強化、今後の課題。" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へスキップ</a>
+    <header class="site-header docs-header">
+      <div class="container header-inner">
+        <a class="brand" href="/ja/">
+          <img src="/assets/img/icon-192.png" alt="" width="32" height="32" />
+          <span>Linoa</span>
+          <span class="brand-sub">Docs</span>
+        </a>
+        <nav class="nav-links" data-nav aria-label="メイン">
+          <a href="/ja/">ホーム</a>
+          <a href="/ja/#principles">原則</a>
+          <a href="/ja/#architecture">アーキテクチャ</a>
+          <a href="/ja/docs/">Docs</a>
+          <a href="https://github.com/Linoa-pc" rel="noopener">GitHub ↗</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-small" href="/docs/security.html" hreflang="en">EN</a>
+          <a class="btn btn-solid btn-small" href="/ja/docs/self-hosting.html">セルフホスト</a>
+          <button class="menu-btn" type="button" data-menu-toggle aria-label="メニューを開く" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" data-docs-sidebar>
+        <a class="docs-back" href="/ja/">← linoa-pc.github.io</a>
+        <div class="side-group">
+          <h4>はじめに</h4>
+          <a href="/ja/docs/">概要</a>
+          <a href="/ja/docs/architecture.html">アーキテクチャ</a>
+          <a href="/ja/docs/federation.html">連合</a>
+        </div>
+        <div class="side-group">
+          <h4>プロトコル</h4>
+          <a href="/ja/docs/protocol.html">Protocol v0.2</a>
+          <a href="/ja/docs/security.html" class="active">セキュリティとプライバシー</a>
+          <a href="/ja/docs/voice.html">音声・ビデオ</a>
+        </div>
+        <div class="side-group">
+          <h4>運用</h4>
+          <a href="/ja/docs/self-hosting.html">セルフホスト</a>
+        </div>
+        <div class="side-group">
+          <h4>プロジェクト</h4>
+          <a href="/ja/docs/roadmap.html">ロードマップ</a>
+          <a href="/ja/docs/contributing.html">コントリビュート</a>
+        </div>
+      </aside>
+
+      <main class="docs-main" id="main">
+        <div class="doc-mobile-nav">
+          <button type="button" data-docs-toggle aria-expanded="false">☰ Docs メニュー</button>
+          <span>日本語ドキュメント</span>
+        </div>
+        <div class="docs-breadcrumb">Docs <span>/</span> セキュリティとプライバシー</div>
+        <article class="docs-content">
+          <h1>セキュリティとプライバシー</h1>
+          <p class="doc-lead">
+            Linoaは2つのセキュリティモデルを分けて考えます。コミュニティチャンネルはサーバー信頼型で、署名付きログ・権限・説明責任で守られます。プライベートな会話はMLSでエンドツーエンド暗号化され、サーバーは暗号文だけを中継します。
+          </p>
+
+          <h2>信頼境界</h2>
+          <table>
+            <thead>
+              <tr><th>想定する攻撃者</th><th>できること</th><th>それでも成り立つこと</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>悪意あるコミュニティホスト</strong></td>
+                <td>正本ログ、メンバーシップ、権威署名を操作できる。</td>
+                <td>Origin署名によりリモートユーザー名義の捏造を防ぎ、参加サーバーが改ざんを検知できる。ホスト移行で脱出可能。E2EE DMは影響を受けない。</td>
+              </tr>
+              <tr>
+                <td><strong>侵害されたホームサーバー</strong></td>
+                <td>セッション、KeyPackage配布、メッセージ中継を操作できる。</td>
+                <td>ID鍵とデバイス証明書により注入デバイスが露見する。ユーザーは検証・失効できる。デバイス鍵が漏洩しない限りE2EE内容は守られる。</td>
+              </tr>
+              <tr>
+                <td><strong>受動的なネットワーク観測者</strong></td>
+                <td>通信メタデータを観測できる。</td>
+                <td>HTTPS/WSSがトランスポートを守り、連合リクエストは署名・リプレイ保護され、E2EEペイロードは端到端で不透明。</td>
+              </tr>
+              <tr>
+                <td><strong>デバイス紛失</strong></td>
+                <td>そのデバイスが復号したメッセージを読める。</td>
+                <td>失効により将来の鍵ローテーションからデバイスが除かれる。暗号化バックアップでパスフレーズがあれば履歴を復旧できる。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>コミュニティチャンネルの完全性</h2>
+          <p>
+            各正本イベントは <code>payload_sha256</code>、アクターのホームサーバーによるOrigin署名、ホストによる権威署名を結びます。ホストはシーケンス割り当て前にOrigin署名、アクター／Originのクラス規則、権限を検証します。Redactionはペイロードをマーカーに置き換えつつ署名を残すため、削除は黙った書き換えではなく検証可能な操作になります。
+          </p>
+          <p>
+            権限はロール位置、チャンネル上書き、タイムアウト、エスカレーション防止チェックでホストが強制します。モデレーターは自分のランク以上のロールを割り当てられず、自分が持たない権限を付与できません。リモートモデレーション操作はホストへ転送され、ホストで検証されてイベントとして記録されます。
+          </p>
+
+          <h2>エンドツーエンド暗号化DM</h2>
+          <h3>MLS</h3>
+          <p>
+            Linoaは<strong>MLS（RFC 9420）</strong>と暗号スイート
+            <code>MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519</code> を使います。各デバイスは <code>handle#device_id</code> 形式のMLS資格情報を持ち、コミットでグループ状態を進めます。サーバーはグループ秘密を一切受け取りません。
+          </p>
+          <h3>ID鍵とデバイス鍵</h3>
+          <ul>
+            <li>各デバイスが署名鍵とKeyPackageを生成し、デバイス証明書を公開します。</li>
+            <li>ユーザーはデバイス証明書を相互署名する長期<strong>ID鍵</strong>（<code>ikey_</code>）を登録できます。</li>
+            <li>クライアントはID鍵とデバイスのフィンガープリントを表示し、証明書をローカル検証して信頼スナップショットを保存できます。鍵変更は黙って再信頼されず警告されます。</li>
+          </ul>
+          <h3>Sequencerとメールボックス</h3>
+          <p>
+            各会話には<strong>sequencer</strong>（作成者のホームサーバー）があり、暗号化封筒へ連続した
+            <code>envelope_seq</code> を割り当てます。KeyPackageは明示的かつ冪等にclaimされ、レート制限とlast-resortフォールバックがあります。配送は受信者ホームサーバーとデバイス単位のメールボックスへfan-outされ、デバイスは封筒をackします。サーバーは内容を読まずに保持期間を管理できます。
+          </p>
+          <h3>メンバーシップとデバイス変更</h3>
+          <p>
+            メンバー追加・削除やデバイス削除は新しいMLSコミットを生成します。デバイス失効はユーザーの会話からそのリーフも削除し、将来の更新が失効デバイスへ暗号化されないようにします。ただし既に復号されたメッセージは取り消せません。
+          </p>
+          <h3>DMの同意</h3>
+          <p>
+            受信DMはユーザーごとの <code>dm_policy</code> に従います。<code>open</code>、<code>requests</code>（未知の送信者を隔離）、<code>closed</code> です。隔離された封筒はリクエストキューに入り、受信者が承認・拒否できます。ピアをブロックすると将来の封筒が <code>403 dm_blocked</code> で拒否されます。同意は内容を復号せずメタデータで強制されます。
+          </p>
+
+          <h2>暗号化添付とバックアップ</h2>
+          <p>
+            DM添付はクライアントでAES-GCMにより暗号化されます。暗号文は不透明ブロブとしてサーバーへアップロードされ、鍵・IV・内容ハッシュはMLSアプリケーションメッセージ内だけを移動します。サーバーは読めないバイト列を保存し、会話参加者へ返します。
+          </p>
+          <p>E2EE状態はサーバーに保存されるパスフレーズ暗号化ブロブとしてバックアップできます。</p>
+          <ul>
+            <li>鍵導出：PBKDF2-SHA256、600,000回。</li>
+            <li>暗号化：AES-GCM-256、追加認証データは <code>linoa-e2ee-backup/1:&lt;handle&gt;</code>。</li>
+            <li>サーバーは不透明バイト列のみ保存し、パスフレーズを持つ者はID鍵・MLSグループ状態・DM履歴を含むE2EEストアを復元できます。</li>
+          </ul>
+          <div class="callout warn">
+            <strong>鍵の預託（エスクロー）はありません</strong>
+            パスワード復旧で戻るのはアカウントへのアクセスだけで、E2EE履歴は戻りません。デバイスもバックアップのパスフレーズもない場合、失われたE2EE履歴をサーバーは復元できません。
+          </div>
+
+          <h2>サーバーと連合の強化</h2>
+          <ul>
+            <li><strong>恒久的なサーバーID</strong> — サーバー名は初回起動時に固定され、APIから変更できません。</li>
+            <li><strong>鍵履歴</strong> — active / retired / revoked の鍵を記述子に残します。ローテーションは重複期間付きの署名付き遷移証明を使い、失効時は新しいルート鍵を生成してピアが手動で再信頼します。</li>
+            <li><strong>リプレイ保護</strong> — 署名付き連合リクエストとイベントのタイムスタンプ窓とリプレイを検査します。</li>
+            <li><strong>ブロックリスト</strong> — ブロックしたサーバーは連合境界で拒否します。</li>
+            <li><strong>メディア安全性</strong> — メディア応答に <code>nosniff</code>、attachment disposition、サンドボックスCSPを付けます。アバターやアイコンはLinoaエンドポイント経由でのみ取得し、任意の外部URLは使いません。</li>
+            <li><strong>プッシュのプライバシー</strong> — wakeペイロードは内容を含まず、クライアントはwake後に同期して変更を発見します。プッシュエンドポイント検証はプライベート・ループバック・リンクローカル宛てを拒否します。</li>
+            <li><strong>管理操作</strong> — サーバー管理エンドポイントは管理者ロールが必要で、重要操作は監査ログに記録されます。バックアップには一貫したDBスナップショット、ID／鍵、VAPID鍵、メディアが含まれます。</li>
+          </ul>
+
+          <h2>認証</h2>
+          <p>
+            クライアントセッションは短期アクセストークンとデバイスに紐づくリフレッシュトークンを使います。任意のTOTP MFAがチャレンジ付きログインとリカバリコードを提供します。パスワードはメモリハードKDFでハッシュ化され、変更時は他のセッションを失効します。デバイス失効はセッションとE2EEデバイス鍵を削除します。
+          </p>
+
+          <h2>既知の制限と今後の課題</h2>
+          <ul>
+            <li><strong>ホストの二重化（equivocation）</strong> — 悪意あるホストが参加者ごとに異なるログを見せられます。共有チェックポイントや透明性ゴシップは今後の課題です。</li>
+            <li><strong>鍵の透明性</strong> — ID鍵とデバイス証明書の配布はまだホームサーバーに依存し、現在の緩和策はフィンガープリント検証です。</li>
+            <li><strong>アカウント移行</strong> — ID鍵はホームサーバー移行のアンカーとして予約されていますが、移行プロトコルは未定義です。</li>
+            <li><strong>メタデータプライバシー</strong> — Sealed senderとトラフィック解析耐性は研究項目です。</li>
+            <li><strong>制限付きチャンネルのE2EE</strong> — v0.2のコミュニティチャンネルはサーバー信頼型で、制限付きチャンネルのE2EEは予約された拡張です。</li>
+            <li><strong>メディアE2EEとSFU</strong> — 音声メディアはトランスポート暗号化されたWebRTCで、E2Eメディア暗号化とSFUスケールアウトは未実装です。</li>
+            <li><strong>アクター署名</strong> — コンテンツイベントへの任意のクライアント側ID鍵署名は仕様にありますが、強制ポリシーと広範なクライアント対応は今後です。</li>
+          </ul>
+        </article>
+
+        <nav class="doc-pager" aria-label="ページ送り">
+          <a href="/ja/docs/protocol.html" class="prev">
+            <span class="pager-label">← 前へ</span>
+            <span class="pager-title">Protocol v0.2</span>
+          </a>
+          <a href="/ja/docs/voice.html" class="next">
+            <span class="pager-label">次 →</span>
+            <span class="pager-title">音声・ビデオ</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom" style="border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> Studio NØSa · LinoaはAGPL-3.0のフリーソフトウェアです。</span>
+        <span><a href="https://github.com/Linoa-pc" rel="noopener">GitHub</a> · <a href="/ja/">linoa-pc.github.io</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

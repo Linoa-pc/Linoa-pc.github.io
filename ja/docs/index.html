@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>概要 — Linoa Docs</title>
+    <meta name="description" content="Linoa ドキュメント：オープンソースで連合型・プライバシー重視のコミュニケーション基盤。" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へスキップ</a>
+    <header class="site-header docs-header">
+      <div class="container header-inner">
+        <a class="brand" href="/ja/">
+          <img src="/assets/img/icon-192.png" alt="" width="32" height="32" />
+          <span>Linoa</span>
+          <span class="brand-sub">Docs</span>
+        </a>
+        <nav class="nav-links" data-nav aria-label="メイン">
+          <a href="/ja/">ホーム</a>
+          <a href="/ja/#principles">原則</a>
+          <a href="/ja/#architecture">アーキテクチャ</a>
+          <a href="/ja/docs/">Docs</a>
+          <a href="https://github.com/Linoa-pc" rel="noopener">GitHub ↗</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-small" href="/docs/" hreflang="en">EN</a>
+          <a class="btn btn-solid btn-small" href="/ja/docs/self-hosting.html">セルフホスト</a>
+          <button class="menu-btn" type="button" data-menu-toggle aria-label="メニューを開く" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" data-docs-sidebar>
+        <a class="docs-back" href="/ja/">← linoa-pc.github.io</a>
+        <div class="side-group">
+          <h4>はじめに</h4>
+          <a href="/ja/docs/" class="active">概要</a>
+          <a href="/ja/docs/architecture.html">アーキテクチャ</a>
+          <a href="/ja/docs/federation.html">連合</a>
+        </div>
+        <div class="side-group">
+          <h4>プロトコル</h4>
+          <a href="/ja/docs/protocol.html">Protocol v0.2</a>
+          <a href="/ja/docs/security.html">セキュリティとプライバシー</a>
+          <a href="/ja/docs/voice.html">音声・ビデオ</a>
+        </div>
+        <div class="side-group">
+          <h4>運用</h4>
+          <a href="/ja/docs/self-hosting.html">セルフホスト</a>
+        </div>
+        <div class="side-group">
+          <h4>プロジェクト</h4>
+          <a href="/ja/docs/roadmap.html">ロードマップ</a>
+          <a href="/ja/docs/contributing.html">コントリビュート</a>
+        </div>
+      </aside>
+
+      <main class="docs-main" id="main">
+        <div class="doc-mobile-nav">
+          <button type="button" data-docs-toggle aria-expanded="false">☰ Docs メニュー</button>
+          <span>日本語ドキュメント</span>
+        </div>
+        <div class="docs-breadcrumb">Docs <span>/</span> 概要</div>
+        <article class="docs-content">
+          <h1>Linoa の概要</h1>
+          <p class="doc-lead">
+            Linoaは、コミュニティとプライベートな会話のためのオープンソースで連合型のコミュニケーション基盤です。Discordのように親しみやすい一方で、誰でもサーバーを運営でき、コミュニティはサーバーをまたぎ、特定の企業が中央に座らないように設計されています。
+          </p>
+
+          <h2>Linoaとは</h2>
+          <p>
+            Linoaは5つの要素から成ります。<strong>クライアント</strong>、<strong>サーバー</strong>、両者が話す<strong>Linoa Protocol</strong>、サーバー間をつなぐ<strong>連合（Federation）</strong>、リアルタイム音声・ビデオの<strong>Linoa Voice</strong>です。プロトコルは独立した仕様であり、GoサーバーとTypeScriptクライアントはリファレンス実装であって、ネットワークの定義そのものではありません。
+          </p>
+          <p>
+            すべてのユーザーは<strong>ホームサーバー</strong>に所属します。コミュニティは<strong>ホストサーバー</strong>上に存在し、別サーバーのユーザーはホームサーバーを変えずにリモートメンバーとして参加できます。クライアントは自分のホームサーバーとだけ通信し、ホームサーバーが連合通信への署名、暗号化メッセージの中継、リモートメディアの代理取得を行います。
+          </p>
+
+          <div class="callout">
+            <strong>ステータス</strong>
+            Linoa Protocol v0.2 はドラフトです。リファレンスサーバーとクライアントは開発中で、プロトコルには分散コミュニティ権威やアカウント移行などのための拡張点が予約されています。
+          </div>
+
+          <h2>設計原則</h2>
+          <ul>
+            <li><strong>分散化</strong> — 特定の企業や中央サーバーに依存しません。</li>
+            <li><strong>プライバシー</strong> — プライベートな通信を最優先にし、DMはエンドツーエンド暗号化されます。</li>
+            <li><strong>セルフホスト</strong> — 単一バイナリとSQLiteで誰でもサーバーを運営できます。</li>
+            <li><strong>相互運用性</strong> — 異なるサーバーが1つのオープンなプロトコルで通信します。</li>
+            <li><strong>オープンソース</strong> — プロトコルとリファレンス実装はAGPL-3.0で公開されています。</li>
+          </ul>
+
+          <h2>2つのセキュリティモデル</h2>
+          <p>
+            Linoaはコミュニティチャンネルとプライベートな会話を、1つの仕組みで無理に覆うのではなく、明確に異なる2つのセキュリティモデルとして扱います。
+          </p>
+          <table>
+            <thead>
+              <tr><th>対象</th><th>信頼モデル</th><th>保護の仕組み</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>コミュニティチャンネル</strong></td>
+                <td>サーバー信頼型</td>
+                <td>ホスト権威、署名付きイベントログ、Origin署名、権限、モデレーション、検証可能なredaction。</td>
+              </tr>
+              <tr>
+                <td><strong>DM・グループDM</strong></td>
+                <td>エンドツーエンド暗号化</td>
+                <td>MLS (RFC 9420)、デバイスごとの鍵、暗号化添付、同意ベースの配送。サーバーは暗号文のみ中継。</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            制限付きコミュニティチャンネルのE2EEは将来の拡張として予約されています。不透明ペイロードのエンベロープは、その用途を想定して設計されています。
+          </p>
+
+          <h2>コミュニティの動き方</h2>
+          <p>
+            Aliceが自分のサーバーにコミュニティ <code>!gaming@server-a.example</code> を作成します。アカウントが <code>server-b.example</code> にあるBobは、署名付き連合を通じて参加します。Bobのホームサーバーはコミュニティのレプリカを保持し、Bobのメッセージをホストへ投稿します。受理されたイベントは連続したシーケンス番号を受け取り、ホスト権威により署名されます。Bobが起源のイベントには <code>server-b</code> のOrigin署名も付きます。
+          </p>
+          <p>
+            ホストが正本ログを所有するため、コミュニティの状態には明確な書き込み先が1つあります。コミュニティを移す必要が生じた場合に備えて、プロトコルには署名付きの<a href="/ja/docs/federation.html#host-migration">ホスト移行</a>手順があります。将来のプロトコル版では、複数サーバーによるレプリカ権威も予約されています。
+          </p>
+
+          <h2>次に読む</h2>
+          <div class="doc-cards">
+            <a class="doc-card" href="/ja/docs/architecture.html">
+              <span class="doc-num">01</span>
+              <strong>アーキテクチャ</strong>
+              <span>コンポーネント、役割、署名付きイベントログ、クライアントとホームサーバーの関係。</span>
+            </a>
+            <a class="doc-card" href="/ja/docs/federation.html">
+              <span class="doc-num">02</span>
+              <strong>連合</strong>
+              <span>ホストベース連合、リモート参加、可視性スタブ、ホスト移行。</span>
+            </a>
+            <a class="doc-card" href="/ja/docs/protocol.html">
+              <span class="doc-num">03</span>
+              <strong>Protocol v0.2</strong>
+              <span>識別子、イベント、署名、redaction、API、ゲートウェイ、拡張。</span>
+            </a>
+            <a class="doc-card" href="/ja/docs/security.html">
+              <span class="doc-num">04</span>
+              <strong>セキュリティとプライバシー</strong>
+              <span>MLS、デバイス鍵、DM同意、サーバー強化、脅威モデル。</span>
+            </a>
+            <a class="doc-card" href="/ja/docs/self-hosting.html">
+              <span class="doc-num">05</span>
+              <strong>セルフホスト</strong>
+              <span>Goサーバーの起動、Webクライアントの配信、TURN設定、バックアップ。</span>
+            </a>
+            <a class="doc-card" href="/ja/docs/roadmap.html">
+              <span class="doc-num">06</span>
+              <strong>ロードマップ</strong>
+              <span>現在動くもの、次に来るもの、予約された研究項目。</span>
+            </a>
+          </div>
+
+          <h2>ライセンス</h2>
+          <p>
+            Linoaは<strong>Studio NØSa</strong>が開発し、<strong>GNU Affero General Public License v3.0（AGPL-3.0）</strong>で公開されています。プロトコル仕様とリファレンス実装は、レビュー・実装・コントリビュートのためにオープンです。
+          </p>
+        </article>
+
+        <nav class="doc-pager" aria-label="ページ送り">
+          <a href="/ja/#architecture" class="prev">
+            <span class="pager-label">← サイトへ戻る</span>
+            <span class="pager-title">概要とアーキテクチャ</span>
+          </a>
+          <a href="/ja/docs/architecture.html" class="next">
+            <span class="pager-label">次 →</span>
+            <span class="pager-title">アーキテクチャ</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom" style="border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> Studio NØSa · LinoaはAGPL-3.0のフリーソフトウェアです。</span>
+        <span><a href="https://github.com/Linoa-pc" rel="noopener">GitHub</a> · <a href="/ja/">linoa-pc.github.io</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

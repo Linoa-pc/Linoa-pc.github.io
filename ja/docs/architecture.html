@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>アーキテクチャ — Linoa Docs</title>
+    <meta name="description" content="Linoaのアーキテクチャ：クライアント、ホームサーバー、コミュニティホスト、参加サーバー、イベントログ、署名付き連合。" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へスキップ</a>
+    <header class="site-header docs-header">
+      <div class="container header-inner">
+        <a class="brand" href="/ja/">
+          <img src="/assets/img/icon-192.png" alt="" width="32" height="32" />
+          <span>Linoa</span>
+          <span class="brand-sub">Docs</span>
+        </a>
+        <nav class="nav-links" data-nav aria-label="メイン">
+          <a href="/ja/">ホーム</a>
+          <a href="/ja/#principles">原則</a>
+          <a href="/ja/#architecture">アーキテクチャ</a>
+          <a href="/ja/docs/">Docs</a>
+          <a href="https://github.com/Linoa-pc" rel="noopener">GitHub ↗</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-small" href="/docs/architecture.html" hreflang="en">EN</a>
+          <a class="btn btn-solid btn-small" href="/ja/docs/self-hosting.html">セルフホスト</a>
+          <button class="menu-btn" type="button" data-menu-toggle aria-label="メニューを開く" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" data-docs-sidebar>
+        <a class="docs-back" href="/ja/">← linoa-pc.github.io</a>
+        <div class="side-group">
+          <h4>はじめに</h4>
+          <a href="/ja/docs/">概要</a>
+          <a href="/ja/docs/architecture.html" class="active">アーキテクチャ</a>
+          <a href="/ja/docs/federation.html">連合</a>
+        </div>
+        <div class="side-group">
+          <h4>プロトコル</h4>
+          <a href="/ja/docs/protocol.html">Protocol v0.2</a>
+          <a href="/ja/docs/security.html">セキュリティとプライバシー</a>
+          <a href="/ja/docs/voice.html">音声・ビデオ</a>
+        </div>
+        <div class="side-group">
+          <h4>運用</h4>
+          <a href="/ja/docs/self-hosting.html">セルフホスト</a>
+        </div>
+        <div class="side-group">
+          <h4>プロジェクト</h4>
+          <a href="/ja/docs/roadmap.html">ロードマップ</a>
+          <a href="/ja/docs/contributing.html">コントリビュート</a>
+        </div>
+      </aside>
+
+      <main class="docs-main" id="main">
+        <div class="doc-mobile-nav">
+          <button type="button" data-docs-toggle aria-expanded="false">☰ Docs メニュー</button>
+          <span>日本語ドキュメント</span>
+        </div>
+        <div class="docs-breadcrumb">Docs <span>/</span> アーキテクチャ</div>
+        <article class="docs-content">
+          <h1>アーキテクチャ</h1>
+          <p class="doc-lead">
+            Linoaは、アイデンティティ、コミュニティ権威、メッセージ配送を分離しています。ユーザーはアカウント用のホームサーバーを持ち、各コミュニティには正本ログを所有するホストサーバーがあり、参加サーバーは自サーバーのメンバー用にレプリカを保持します。
+          </p>
+
+          <h2>コンポーネント</h2>
+          <table>
+            <thead>
+              <tr><th>コンポーネント</th><th>役割</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Linoa Client</strong></td>
+                <td>Web、PWA、デスクトップ／モバイルシェル。UI、ローカル保存、E2EE鍵管理、通知、WebRTCメディア。</td>
+              </tr>
+              <tr>
+                <td><strong>Linoa Server</strong></td>
+                <td>Goリファレンスサーバー。アカウント、セッション、コミュニティ、権限、ストレージ、ゲートウェイ、管理機能。</td>
+              </tr>
+              <tr>
+                <td><strong>Linoa Protocol</strong></td>
+                <td>実装非依存のワイヤー仕様。アイデンティティ、イベント、クライアントAPI、ゲートウェイ、E2EE、音声シグナリング。</td>
+              </tr>
+              <tr>
+                <td><strong>Linoa Federation</strong></td>
+                <td>署名付きサーバー間通信。コミュニティ記述子、参加／退出、イベント投稿、配送、キャッチアップ、メディア、移行。</td>
+              </tr>
+              <tr>
+                <td><strong>Linoa Voice</strong></td>
+                <td>ゲートウェイと連合上のホスト権威ルームシグナリング。メディアはWebRTCでP2PまたはTURN経由。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>サーバーの役割</h2>
+          <h3>ホームサーバー</h3>
+          <p>
+            クライアントが接続する唯一のサーバーです。ユーザー認証、アカウントとデバイスの保存、コミュニティへの投稿受付、E2EEメールボックスとKeyPackageの保持、連合の出口を担当します。1つのサーバーが多数ユーザーのホームになり、同時に複数コミュニティのホストにもなれます。
+          </p>
+          <h3>コミュニティホスト</h3>
+          <p>
+            1つのコミュニティの権威です。参加サーバーが投稿した候補イベントを検証し、<code>seq</code> と <code>event_id</code> を割り当て、ホストの権威署名を付けて正本ログに追記し、参加サーバーへ配信します。ローカルホストのコミュニティでは、ホームサーバーとホストは同じサーバーです。
+          </p>
+          <h3>参加サーバー</h3>
+          <p>
+            リモートホストのコミュニティにローカルユーザーが参加しているサーバーです。コミュニティのレプリカを保持し、ローカルユーザーの代わりにOrigin署名付きの候補イベントを投稿し、欠けたseqを取得し、配送を再試行します。ホストが一時的に利用できない間も読み取りを提供できます。
+          </p>
+
+          <div class="callout">
+            <strong>基本ルール</strong>
+            クライアントはホームサーバーとだけ通信します。リモートコミュニティに参加してもホームサーバーは変わりません。移動できるのはコミュニティ権威だけで、署名付きホスト移行手順を通じて行われます。
+          </div>
+
+          <h2>正本の順序</h2>
+          <p>
+            各コミュニティは1から始まる連続したシーケンスを持ち、最初のイベントは <code>community.created</code> です。シーケンス番号はホストが追記と原子的に割り当て、すべての参加サーバーが同じseq位置で同じイベント（またはredactedスタブ）を観測します。
+          </p>
+          <p>
+            イベントは <code>(origin_server, origin_epoch, origin_seq)</code> というOrigin識別子も持ち、投稿の重複排除と再試行の追跡に使われます。Originサーバーが古いバックアップから復元して異なる内容で同じOriginシーケンスを再利用すると、ホストは <code>409 origin_seq_conflict</code> を返し、Originはエポックを更新して再試行します。
+          </p>
+
+          <h2>イベントの流れ</h2>
+          <ol>
+            <li>クライアントがホームサーバーにRESTリクエストを送ります（<code>POST /api/v1/channels/{id}/messages</code>）。</li>
+            <li>ホームサーバーが参加と権限を検証し、Origin鍵で候補に署名してコミュニティホストへ送ります。</li>
+            <li>ホストがOrigin署名とペイロードハッシュを検証し、権限を適用してイベントを検証します。</li>
+            <li>ホストがログへ追記し、権威署名を追加して参加サーバーへの配送をキューに入れます。</li>
+            <li>ホームサーバーが正本イベントを受け取り、権威署名を検証してレプリカに保存し、ゲートウェイでブロードキャストします。</li>
+          </ol>
+
+          <h2>イベントと署名</h2>
+          <p>
+            イベントエンベロープにはID、アクター、Origin情報、ペイロード、ハッシュ、署名、将来の権威モデル用の予約フィールドが含まれます。重要な署名関係は3つです。
+          </p>
+          <ul>
+            <li><strong>ペイロード完全性</strong> — <code>payload_sha256</code> はペイロードをJSON Canonicalization Scheme (JCS) で正規化したもののSHA-256です。</li>
+            <li><strong>Origin署名</strong> — アクターのホームサーバーがOriginコアに署名します。ホストはコンテンツイベント受理前にこれを検証するため、リモートユーザーに帰属するメッセージをホストが捏造できません。</li>
+            <li><strong>権威署名</strong> — ホストがシーケンス割り当て後に追加し、そのseq位置のイベント全体を束縛します。</li>
+          </ul>
+          <p>
+            署名はペイロードの生バイトではなくハッシュにコミットするため、検証可能なredactionが可能になります。削除メッセージのペイロードは <code>{"redacted": true}</code> に置き換わりますが、署名は有効なままです。
+          </p>
+
+          <h2>アイデンティティとディスカバリ</h2>
+          <p>
+            ハンドルは <code>localpart@server</code> 形式です。ユーザーは表示上 <code>@localpart@server</code>、コミュニティは <code>!localpart@server</code> を使います。オブジェクトIDは <code>usr_</code>、<code>com_</code>、<code>chn_</code>、<code>evt_</code> などのプレフィックス付きULIDベースです。
+          </p>
+          <p>
+            サーバー発見には2つのwell-knownドキュメントを使います。ハンドル解決のWebFingerと、署名付きサーバー記述子 <code>/.well-known/linoa</code> です。記述子はエンドポイント、機能、制限、鍵履歴を公開します。サーバー名は恒久的なIDで、リファレンスサーバーは初回起動時に <code>server-identity.json</code> へ保存した名前と異なる設定では起動しません。
+          </p>
+
+          <h2>メディア</h2>
+          <p>
+            アバターとコミュニティアイコンは所有サーバーがホストする <code>MediaRef</code> です。クライアントはホームサーバーのメディアエンドポイント経由でバイト列を取得し、ホームサーバーが署名付き連合でリモートから代理取得します。レスポンスには <code>X-Content-Type-Options: nosniff</code>、attachment disposition、制限付きCSPが付きます。外部画像URLは使いません。
+          </p>
+
+          <h2>リアルタイム配送</h2>
+          <p>
+            クライアントはホームサーバーのゲートウェイとWebSocket接続を保ちます。ゲートウェイはコミュニティストリーム、チャンネル購読、タイピング、既読状態、音声シグナリングを運びます。チャンネル履歴はRESTで必要時に取得し、ゲートウェイは主に順序付きのライブイベントと購読状態を配信します。
+          </p>
+
+          <h2>セキュリティ境界</h2>
+          <ul>
+            <li><strong>コミュニティチャンネル</strong>はサーバー信頼型です。ホスト権威と権限が強制ポイントで、署名とOrigin検証が説明責任と捏造防止を提供します。</li>
+            <li><strong>プライベートDM</strong>はMLSでエンドツーエンド暗号化されます。サーバーは経路と保持に必要なメタデータを見ますが、本文や添付の平文は見えません。</li>
+            <li><strong>連合</strong>は署名付きHTTPリクエスト、リプレイ保護、鍵の有効期間検証、明示的なサーバーブロックリストを使います。</li>
+            <li><strong>サーバー管理</strong>エンドポイントはサーバー管理者に限定され、セキュリティ上重要な操作は監査ログに記録されます。</li>
+          </ul>
+        </article>
+
+        <nav class="doc-pager" aria-label="ページ送り">
+          <a href="/ja/docs/" class="prev">
+            <span class="pager-label">← 前へ</span>
+            <span class="pager-title">概要</span>
+          </a>
+          <a href="/ja/docs/federation.html" class="next">
+            <span class="pager-label">次 →</span>
+            <span class="pager-title">連合</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom" style="border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> Studio NØSa · LinoaはAGPL-3.0のフリーソフトウェアです。</span>
+        <span><a href="https://github.com/Linoa-pc" rel="noopener">GitHub</a> · <a href="/ja/">linoa-pc.github.io</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

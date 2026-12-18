@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>セルフホスト — Linoa Docs</title>
+    <meta name="description" content="Linoa ServerとWebクライアントの運営方法：ビルド、設定、公開ホスト名、TURN、バックアップ、鍵管理。" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へスキップ</a>
+    <header class="site-header docs-header">
+      <div class="container header-inner">
+        <a class="brand" href="/ja/">
+          <img src="/assets/img/icon-192.png" alt="" width="32" height="32" />
+          <span>Linoa</span>
+          <span class="brand-sub">Docs</span>
+        </a>
+        <nav class="nav-links" data-nav aria-label="メイン">
+          <a href="/ja/">ホーム</a>
+          <a href="/ja/#principles">原則</a>
+          <a href="/ja/#architecture">アーキテクチャ</a>
+          <a href="/ja/docs/">Docs</a>
+          <a href="https://github.com/Linoa-pc" rel="noopener">GitHub ↗</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-small" href="/docs/self-hosting.html" hreflang="en">EN</a>
+          <a class="btn btn-solid btn-small" href="/ja/docs/self-hosting.html">セルフホスト</a>
+          <button class="menu-btn" type="button" data-menu-toggle aria-label="メニューを開く" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar" data-docs-sidebar>
+        <a class="docs-back" href="/ja/">← linoa-pc.github.io</a>
+        <div class="side-group">
+          <h4>はじめに</h4>
+          <a href="/ja/docs/">概要</a>
+          <a href="/ja/docs/architecture.html">アーキテクチャ</a>
+          <a href="/ja/docs/federation.html">連合</a>
+        </div>
+        <div class="side-group">
+          <h4>プロトコル</h4>
+          <a href="/ja/docs/protocol.html">Protocol v0.2</a>
+          <a href="/ja/docs/security.html">セキュリティとプライバシー</a>
+          <a href="/ja/docs/voice.html">音声・ビデオ</a>
+        </div>
+        <div class="side-group">
+          <h4>運用</h4>
+          <a href="/ja/docs/self-hosting.html" class="active">セルフホスト</a>
+        </div>
+        <div class="side-group">
+          <h4>プロジェクト</h4>
+          <a href="/ja/docs/roadmap.html">ロードマップ</a>
+          <a href="/ja/docs/contributing.html">コントリビュート</a>
+        </div>
+      </aside>
+
+      <main class="docs-main" id="main">
+        <div class="doc-mobile-nav">
+          <button type="button" data-docs-toggle aria-expanded="false">☰ Docs メニュー</button>
+          <span>日本語ドキュメント</span>
+        </div>
+        <div class="docs-breadcrumb">Docs <span>/</span> 運用 <span>/</span> セルフホスト</div>
+        <article class="docs-content">
+          <h1>Linoaのセルフホスト</h1>
+          <p class="doc-lead">
+            Linoa ServerはSQLiteを使うGoバイナリです。ビルド済みWebクライアントを同一オリジンで配信し、連合エンドポイントを公開し、リバースプロキシやトンネルの背後で公開ホスト名として動かせます。
+          </p>
+
+          <h2>必要なもの</h2>
+          <ul>
+            <li>サーバーのビルドにGo 1.27以上</li>
+            <li>WebクライアントのビルドにNode.js 24以上とnpm</li>
+            <li>連合を行う場合はHTTPS付きの公開ホスト名（直接TLS終端、リバースプロキシ、Cloudflare Tunnelなど）</li>
+            <li>任意：NAT越えの音声／ビデオ用にcoturnなどのTURNサービス</li>
+          </ul>
+
+          <h2>ビルド</h2>
+          <pre><code># サーバー
+cd server
+go build -o bin/linoa-server ./cmd/linoa-server
+
+# Webクライアント
+cd ../client
+npm install
+npm run build
+# 出力: client/dist</code></pre>
+
+          <h2>起動</h2>
+          <p>Webクライアントを同一オリジンで配信する最小構成の例です。</p>
+          <pre><code>./bin/linoa-server \
+  -listen 127.0.0.1:8080 \
+  -server chat.example.org \
+  -data-dir /var/lib/linoa \
+  -client-dir ../client/dist \
+  -registration invite \
+  -cors-origin https://chat.example.org</code></pre>
+          <p>
+            サーバーはループバックで待ち受け、<code>-server</code> を恒久的な公開IDとして使います。公開サーバー名では記述子のエンドポイントに <code>https://</code> と <code>wss://</code> が広告されます。
+          </p>
+
+          <table>
+            <thead>
+              <tr><th>フラグ</th><th>用途</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>-listen</code></td><td>待ち受けアドレス（例：<code>127.0.0.1:8080</code>）。</td></tr>
+              <tr><td><code>-server</code></td><td>恒久的な公開サーバー名（<code>host</code> または <code>host:port</code>）。</td></tr>
+              <tr><td><code>-data-dir</code></td><td>SQLite、サーバー鍵／ID、VAPID鍵、メディアブロブの保存先。</td></tr>
+              <tr><td><code>-client-dir</code></td><td>配信するビルド済みWebクライアントのディレクトリ。</td></tr>
+              <tr><td><code>-display-name</code></td><td>UIと記述子に表示する人間向けサーバー名。</td></tr>
+              <tr><td><code>-registration</code></td><td><code>open</code>、<code>invite</code>、<code>closed</code>。</td></tr>
+              <tr><td><code>-cors-origin</code></td><td>開発や別ホストクライアント用の、カンマ区切り許可オリジン。</td></tr>
+              <tr><td><code>-turn-urls</code>、<code>-turn-secret</code>、<code>-turn-ttl</code></td><td>STUN/TURN設定。<code>LINOA_TURN_*</code> 環境変数でも指定可能。</td></tr>
+            </tbody>
+          </table>
+
+          <div class="callout warn">
+            <strong>サーバーIDは不変です</strong>
+            初回起動時に <code>&lt;data-dir&gt;/server-identity.json</code> へサーバー名が書き込まれます。同じデータディレクトリを別の <code>-server</code> で再起動すると拒否されます。ハンドル、署名、連合IDがそれに依存しているためです。新しい名前で動かす場合は新しいデータディレクトリを使い、移行を計画してください。
+          </div>
+
+          <h2>初回セットアップ</h2>
+          <p>
+            最初に登録したアカウントがサーバー管理者になります。新規サーバーではクライアントがセットアップウィザードを表示し、管理者がサーバー表示名、説明、登録ポリシー、公開ディレクトリ設定を行います。以降のユーザーは設定されたポリシーまたはサーバー招待コードで登録します。
+          </p>
+
+          <h2>HTTPSと連合</h2>
+          <p>
+            連合ピアはWebFingerと <code>https://&lt;server&gt;/.well-known/linoa</code> でサーバーを発見します。リバースプロキシは次を転送する必要があります。
+          </p>
+          <ul>
+            <li><code>/api/</code> — クライアントREST API</li>
+            <li><code>/gateway/</code> — WebSocketゲートウェイ（Upgradeヘッダー必須）</li>
+            <li><code>/federation/</code> — 署名付きサーバー間API</li>
+            <li><code>/.well-known/</code> — 記述子とWebFinger</li>
+            <li><code>/</code> — WebクライアントのアセットとSPAルート</li>
+          </ul>
+          <p>
+            Cloudflare Tunnelでローカルテストする場合は、サーバーをループバックで <code>-server linoa-test.example.org</code> として起動し、トンネルのingressでそのホスト名を <code>http://127.0.0.1:8080</code> へ向けます。公開環境ではサーバー名を平文HTTPで公開しないでください。
+          </p>
+
+          <h2>リバースプロキシ例</h2>
+          <pre><code>server {
+  listen 443 ssl;
+  server_name chat.example.org;
+
+  location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+  }
+}</code></pre>
+
+          <h2>音声とTURN</h2>
+          <p>
+            TURN共有シークレットを設定すると、認証済みクライアントが <code>GET /api/v1/voice/ice-servers</code> から短期TURN認証情報を受け取れます。
+          </p>
+          <pre><code>linoa-server \
+  -listen 127.0.0.1:8080 -server chat.example.org -data-dir /var/lib/linoa \
+  -turn-urls "stun:stun.example.org:3478,turn:turn.example.org:3478?transport=udp" \
+  -turn-secret "$COTURN_STATIC_AUTH_SECRET" \
+  -turn-ttl 3600</code></pre>
+          <p>
+            ユーザー名は <code>&lt;unix-expiry&gt;:&lt;user_id&gt;</code>、資格情報はHMAC-SHA1(secret, username)をBase64化したもので、coturnのREST資格情報方式に一致します。TURN未設定時はクライアントがビルド時の <code>VITE_ICE_SERVERS</code> / <code>VITE_STUN_URL</code> / <code>VITE_TURN_*</code> にフォールバックします。
+          </p>
+
+          <h2>サーバー鍵</h2>
+          <p>
+            署名鍵とその恒久履歴は <code>&lt;data-dir&gt;/server-keys.json</code> に保存されます。各鍵には状態、有効期間、必要に応じてローテーション証明が記録されます。
+          </p>
+          <pre><code># 計画ローテーション：署名付き遷移証明で旧鍵を退役
+linoa-server -data-dir /var/lib/linoa -rotate-key
+
+# 鍵紛失・漏洩：アクティブ鍵を失効させ新しいルート鍵を生成
+linoa-server -data-dir /var/lib/linoa -revoke-key</code></pre>
+          <p>
+            ローテーションは25時間の重複期間を保ち、遷移前後のイベントをピアが検証できるようにします。失効後の新しいルート鍵には自動継続証明がないため、ピア運用者がフィンガープリントを確認して別経路で再信頼する必要があります。記述子から過去の鍵を削除しないでください。
+          </p>
+
+          <h2>運用とバックアップ</h2>
+          <ul>
+            <li><strong>管理UI</strong> — 独立した <code>/admin</code> ページでユーザー、コミュニティ、サーバー招待、連合ブロックリスト、サーバー設定、メトリクス、監査ログ、バックアップを扱えます。</li>
+            <li><strong>メトリクス</strong> — 稼働時間、ユーザー、コミュニティ、メンバー、メッセージ、E2EE封筒、セッション、デバイス、招待。</li>
+            <li><strong>監査ログ</strong> — 管理・セキュリティ上重要な操作のフィルタ可能な記録。</li>
+            <li><strong>バックアップ</strong> — 管理画面のバックアップは、一貫したSQLiteスナップショット（<code>VACUUM INTO</code>）、サーバーIDと鍵、VAPID鍵、メディアブロブを含むZIPを生成します。秘密鍵を含むため安全に保管してください。</li>
+            <li><strong>復元</strong> — サーバーを停止し、バックアップからデータディレクトリを復元します。DBスナップショットがOriginシーケンスを巻き戻した可能性がある場合はエポックのローテーションを検討してください。</li>
+            <li><strong>E2EEバックアップ</strong> — ユーザーはパスフレーズ暗号化したE2EEバックアップをサーバーに保存できます。サーバーは復号できません。</li>
+          </ul>
+
+          <h2>Web Push</h2>
+          <p>
+            VAPID鍵は <code>&lt;data-dir&gt;/vapid.json</code> に自動生成されます。クライアントは <code>/api/v1/push/subscriptions</code> で購読し、ゲートウェイがサーバー同期された通知設定に従って内容なしのwake通知を送ります。プッシュエンドポイント検証はプライベート・ループバック・リンクローカル宛てを拒否します。信頼できるローカルプッシュゲートウェイでのテストに限り <code>LINOA_PUSH_ALLOW_PRIVATE=1</code> を使用してください。
+          </p>
+
+          <h2>サービスとしての運用</h2>
+          <p>
+            systemdやコンテナオーケストレーターなどのプロセス管理を使います。データディレクトリは永続ストレージに置き、専用の非特権ユーザーでプロセスを動かし、ループバックリスナーの前段でTLSを終端し、<code>/healthz</code> を監視します。同じデータディレクトリへ書き込むサーバープロセスは1つだけにしてください。
+          </p>
+        </article>
+
+        <nav class="doc-pager" aria-label="ページ送り">
+          <a href="/ja/docs/voice.html" class="prev">
+            <span class="pager-label">← 前へ</span>
+            <span class="pager-title">音声・ビデオ</span>
+          </a>
+          <a href="/ja/docs/roadmap.html" class="next">
+            <span class="pager-label">次 →</span>
+            <span class="pager-title">ロードマップ</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom" style="border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> Studio NØSa · LinoaはAGPL-3.0のフリーソフトウェアです。</span>
+        <span><a href="https://github.com/Linoa-pc" rel="noopener">GitHub</a> · <a href="/ja/">linoa-pc.github.io</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

@@ -1,65 +1,93 @@
 # Linoa — official website & documentation
 
-Static website for **Linoa** (by Studio NØSa), published with GitHub Pages at
+Static website for **Linoa** (by Studio NØSa), built with **Nuxt 4**, **Nuxt Content**,
+**@nuxtjs/i18n**, and **Pagefind**, and published with GitHub Pages at
 **[linoa-pc.github.io](https://linoa-pc.github.io/)**.
+
+## Stack
+
+- **Nuxt 4** — Vue 3 app with static generation (`nuxt generate`)
+- **Nuxt Content** — Markdown docs for English (`content/docs/`) and Japanese (`content/ja/docs/`)
+- **@nuxtjs/i18n** — English/Japanese UI messages (`i18n/locales/`) and locale routes (`/`, `/ja/`)
+- **Pagefind** — static full-text search index generated after `nuxt generate`
+- Custom CSS design system in `app/assets/css/main.css` (self-hosted Inter & Bricolage Grotesque)
 
 ## Structure
 
 ```text
-index.html              English landing page
-ja/index.html           Japanese landing page
-ja/docs/                Documentation (Japanese)
-docs/                   Documentation (English)
-  index.html            Introduction
-  architecture.html     Components, roles, event logs, identities
-  federation.html       Host-based federation, stubs, host migration
-  protocol.html         Linoa Protocol v0.2 overview
-  security.html         Security model, MLS E2EE, hardening, limitations
-  voice.html            Voice & video signaling and media
-  self-hosting.html     Run the server and web client
-  roadmap.html          Phases and implementation status
-  contributing.html     Contribution guide and security disclosure
-assets/css/site.css     Shared editorial design system
-assets/js/site.js       Mobile nav, docs menu, header scroll state
-assets/fonts/           Self-hosted Inter & Bricolage Grotesque (woff2)
-assets/img/             Linoa icons
-404.html                Branded not-found page
+app/
+  app.vue                     Root app
+  error.vue                   404 / error page
+  layouts/default.vue         Header, footer, search modal shell
+  pages/index.vue             Landing page
+  pages/docs/index.vue        /docs and /ja/docs
+  pages/docs/[...slug].vue    Docs pages
+  components/                 Landing sections, docs article, header/footer, search
+  components/content/         MDC components available inside Markdown (Callout)
+  plugins/reveal.ts           v-reveal scroll-in directive
+  utils/docs.ts               Docs navigation and pager helpers
+  assets/css/main.css         Design tokens, layout, animations, docs typography
+content/
+  docs/*.md                   English documentation
+  ja/docs/*.md                Japanese documentation
+i18n/locales/
+  en.json                     English UI strings and landing copy
+  ja.json                     Japanese UI strings and landing copy
+public/                       Icons, fonts, robots.txt, sitemap.xml
+content.config.ts             Nuxt Content collections (docs, docsJa)
+nuxt.config.ts                Modules, i18n, content, prerender config
+.github/workflows/deploy.yml  Build + deploy to GitHub Pages
 ```
 
-## Local preview
+## Development
 
-No build step is required. Serve the directory with any static file server:
+Requires Node.js 24+.
 
 ```bash
-python -m http.server 4173
-# open http://127.0.0.1:4173/
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Or with Node:
+Search uses the Pagefind index generated at build time. In dev the search dialog opens but reports
+that the index is unavailable; use the generated preview to try search:
 
 ```bash
-npx serve .
+npm run generate   # nuxt generate + pagefind --site .output/public
+npm run preview    # serve the generated site
 ```
 
-Do not open the files via `file://`; absolute asset paths (`/assets/...`) require an HTTP root.
+## Build & deploy
 
-## Editing
+`npm run generate` writes the static site to `.output/public` and runs Pagefind against it.
+Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds the site and deploys the
+artifact to GitHub Pages.
 
-- Keep the visual language aligned with the client: near-black `#07080a` canvas, hairline borders,
-  mint/teal `#8bf3e6` accents, Inter body text and Bricolage Grotesque display headings.
-- Docs pages share the same header, sidebar, footer, and CSS. When adding a docs page, copy an existing
-  page's shell and update the sidebar, breadcrumb, content, and pager on every page if navigation changes.
-- English and Japanese docs live under `docs/` and `ja/docs/` with matching page names; the
-  language button at the top of each docs page switches to the corresponding page in the other language.
-- All links and assets use root-absolute paths so the site works at `https://linoa-pc.github.io/`.
+The repository is the organization site repository (`Linoa-pc/Linoa-pc.github.io`), so the site is
+served from the root of `https://linoa-pc.github.io/`. All asset paths are root-absolute.
 
-## Deployment
+## Adding documentation
 
-This repository is the organization site repository (`Linoa-pc/Linoa-pc.github.io`).
-GitHub Pages serves the `main` branch root directly. `.nojekyll` is present so files and folders
-starting with `_` are served as-is.
+1. Add an English Markdown file in `content/docs/<slug>.md` and its Japanese counterpart in
+   `content/ja/docs/<slug>.md`.
+2. Frontmatter supports `title`, `description`, `lead`.
+3. Register the page in `app/utils/docs.ts` (`DOC_GROUPS`) and add its navigation labels under `docs`
+   in both `i18n/locales/en.json` and `i18n/locales/ja.json`.
+4. Internal links in English docs use `/docs/<slug>`; Japanese docs use `/ja/docs/<slug>`.
 
-Push to `main` and GitHub Pages updates automatically.
+MDC components such as `<Callout title="…" tone="warn">…</Callout>` are available inside Markdown.
+Pages marked with `data-pagefind-body` (the docs article wrapper) are indexed by Pagefind.
+
+## Motion
+
+The site has lightweight motion built with CSS and a small IntersectionObserver directive:
+
+- staggered hero load and line reveals
+- animated federation topology packets and node pulse
+- scroll-in section reveals (`v-reveal`)
+- interactive system walkthrough with auto-advance and manual step tabs
+- protocol code tabs, hover spotlight cards, ticker, CTA orbit
+- docs TOC active-heading tracking, page transitions
+- full `prefers-reduced-motion` support (animations disabled, content shown immediately)
 
 ## License
 

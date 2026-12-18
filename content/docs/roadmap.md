@@ -1,0 +1,74 @@
+---
+title: "Roadmap"
+description: "Linoa roadmap and implementation status: protocol v0.2, federation, MLS E2EE, voice, and future work."
+lead: "Linoa is built in phases: first a single-server MVP, then host-based federation, encrypted DMs, voice, and finally distributed authority and ecosystem work. This page summarizes design targets and current progress."
+---
+
+## Phase 0 — Protocol specification
+
+**Status:** v0.2 draft complete; community review and a final v0.2 text remain open.
+
+- Initial protocol draft covering identity, events, client API, gateway, federation, sync, E2EE, extensions, and security considerations.
+- v0.2 revision: verifiable redaction, origin signatures, origin epochs, visibility stubs, key history, MLS sequencer ordering, KeyPackage claims, DM consent, role hierarchy, lifecycle, host migration, push, discovery, and voice signaling.
+- JSON schemas and examples published with the specification.
+
+## Phase 1 — Single-server MVP
+
+**Status:** working reference implementation covers the core MVP and beyond.
+
+- **Server (Go, SQLite):** accounts, sessions, devices, password recovery, TOTP MFA, recovery codes, account deletion.
+- Communities, channels, categories, roles with position hierarchy, channel permission overrides, timeouts, kick/ban, invites and approval joins.
+- Messages, reactions, edits, verified deletion/redaction, attachments, avatars, icons, read state, idempotency keys, search, pins, and threads.
+- Signed event log with Ed25519 server keys, key history, rotation, and revocation recovery CLI.
+- WebSocket gateway with community streams, channel subscriptions, typing, and read-state updates.
+- Standalone admin page with users, communities, invites, federation blocklist, settings, metrics, audit log, and server backup download.
+- **Client (React/TypeScript):** messaging, replies, threads, mentions (including roles), search, unread state, notifications, themes, offline cache, multi-account switching, and PWA support.
+
+## Phase 2 — Host-based federation
+
+**Status:** implemented and covered by multi-server integration tests.
+
+- Signed server-to-server requests with replay protection and descriptor key-continuity checks.
+- Remote membership joins, leaves, approval flow, and remote administration forwarding.
+- Origin-signed event submission, inbox delivery, pull catch-up, retries, and visibility stubs.
+- Federated attachments, media proxying, remote profiles/avatars, and profile update events.
+- Federation server blocklist and remote invite resolution.
+- Operator-driven host migration: freeze, signed acceptance, export/import, `community.authority_changed` commit, old-host `301 moved`, and participant switch.
+- Pinned messages, threads, search, and voice signaling across servers.
+
+## Phase 3 — E2EE private conversations
+
+**Status:** MLS DMs implemented with the reference client; hardening and interop work continues.
+
+- MLS (RFC 9420) with the `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` cipher suite.
+- Identity keys, device keys, certificates, device verification, and trust snapshots.
+- KeyPackage publish/claim with idempotency, rate limits, and last-resort fallback.
+- Per-conversation sequencer, opaque envelopes, per-device mailboxes and acknowledgements.
+- 1:1 and group DMs, membership/device changes via commits, DM policy and message requests, peer blocking.
+- Client-side encrypted DM attachments and passphrase-encrypted E2EE backup/restore.
+- 1:1 DM voice/video calls signaled inside MLS application messages.
+
+## Phase 4 — Voice & video
+
+**Status:** WebRTC mesh with host-authoritative signaling works; SFU and media E2EE remain future work.
+
+- Host-authoritative voice rooms and gateway signaling with signed federation relay.
+- WebRTC mesh audio/video, mute/deafen, screen sharing, speaking detection.
+- Push-to-talk, per-participant volume, noise suppression, and device selection.
+- Server-issued time-limited TURN credentials.
+- Future: SFU for larger calls, group DM calls, media E2EE, and recording considerations.
+
+## Phase 5 — Distributed communities & ecosystem
+
+**Status:** reserved in protocol v0.2; not yet implemented.
+
+- Replicated community authority (`authority.mode = "replicated"`), multi-replica delivery, failover, and authority changes.
+- Host equivocation detection, checkpoints, and transparency/gossip mechanisms.
+- Sequencer handoff for E2EE conversations.
+- Account migration between home servers anchored by identity keys.
+- Custom emoji, stickers, bots, webhooks, and richer ecosystem features.
+- Mobile push relays (FCM/APNs), native app polish, third-party server implementations, and a published conformance suite.
+
+## How to read this roadmap
+
+Phases describe design scope rather than strict release dates. Some later-phase capabilities are already present because the data model and protocol made them possible early, while other earlier items continue to receive hardening. Progress is tracked in the open source repositories; see [Contributing](/docs/contributing) to get involved.

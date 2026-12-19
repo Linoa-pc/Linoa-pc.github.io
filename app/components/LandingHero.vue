@@ -24,14 +24,23 @@ const docsHome = computed(() => docsPath(locale.value, ''))
           {{ t('hero.kicker') }}
         </div>
 
+        <div class="hero-brand anim-rise" style="--d: 100ms">
+          <span class="hero-brand-name">{{ t('brand.name') }}</span>
+          <span class="hero-brand-reading" lang="ja">{{ t('brand.reading') }}</span>
+          <span class="hero-brand-sep" aria-hidden="true" />
+          <span class="hero-brand-tagline">{{ t('brand.tagline') }}</span>
+        </div>
+
         <h1 id="hero-title" class="hero-title">
-          <span class="hero-line"><span class="hero-line-inner" style="--d: 100ms">{{ t('hero.line1') }}</span></span>
-          <span class="hero-line"><span class="hero-line-inner accent" style="--d: 210ms">{{ t('hero.line2') }}</span></span>
+          <span class="hero-line"><span class="hero-line-inner" style="--d: 160ms">{{ t('hero.line1') }}</span></span>
+          <span class="hero-line"><span class="hero-line-inner" style="--d: 250ms">{{ t('hero.line2') }}</span></span>
+          <span class="hero-line"><span class="hero-line-inner accent" style="--d: 340ms">{{ t('hero.line3') }}</span></span>
         </h1>
 
-        <p class="hero-lead anim-rise" style="--d: 380ms">{{ t('hero.lead') }}</p>
+        <p class="hero-description anim-rise" style="--d: 420ms">{{ t('hero.description') }}</p>
+        <p class="hero-lead anim-rise" style="--d: 470ms">{{ t('hero.lead') }}</p>
 
-        <div class="hero-actions anim-rise" style="--d: 480ms">
+        <div class="hero-actions anim-rise" style="--d: 560ms">
           <NuxtLink :to="docsHome" class="btn btn-primary">
             {{ t('hero.primary') }}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -43,7 +52,7 @@ const docsHome = computed(() => docsPath(locale.value, ''))
           </a>
         </div>
 
-        <dl class="hero-meta anim-rise" style="--d: 580ms">
+        <dl class="hero-meta anim-rise" style="--d: 650ms">
           <div>
             <dt>{{ t('hero.stat1a') }}</dt>
             <dd>{{ t('hero.stat1b') }}</dd>

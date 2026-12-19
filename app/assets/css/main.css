@@ -271,11 +271,24 @@ h1, h2, h3, h4, p {
   height: 100%;
   object-fit: cover;
 }
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 3px;
+}
 .brand-word {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 21px;
   letter-spacing: -0.045em;
+}
+.brand-reading {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+  line-height: 1;
 }
 .brand-version {
   font-family: var(--font-mono);
@@ -534,15 +547,56 @@ h1, h2, h3, h4, p {
   font-size: 10px;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  margin-bottom: 28px;
+  margin-bottom: 18px;
+}
+.hero-brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.hero-brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.hero-brand-reading {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+}
+.hero-brand-sep {
+  width: 28px;
+  height: 1px;
+  background: var(--border-strong);
+  align-self: center;
+}
+.hero-brand-tagline {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--mint);
 }
 .hero-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(54px, 7.2vw, 106px);
-  line-height: 0.93;
-  letter-spacing: -0.062em;
-  margin: 0 0 30px;
+  font-size: clamp(40px, 4.9vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  margin: 0 0 22px;
+}
+.hero-description {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 12px;
 }
 .hero-line {
   display: block;
@@ -551,6 +605,7 @@ h1, h2, h3, h4, p {
 }
 .hero-line-inner {
   display: block;
+  white-space: nowrap;
   transform: translateY(112%);
   animation: line-up 1.05s var(--ease-out) forwards;
   animation-delay: var(--d, 0ms);
@@ -570,8 +625,8 @@ html[lang='ja'] .hero-title {
 }
 
 html[lang='ja'] .hero-title {
-  font-size: clamp(36px, 4.2vw, 54px);
-  line-height: 1.1;
+  font-size: clamp(28px, 3.5vw, 46px);
+  line-height: 1.14;
   letter-spacing: -0.04em;
 }
 html[lang='ja'] .hero-title .hero-line-inner.accent {
@@ -2141,12 +2196,45 @@ html[lang='ja'] .hero-title .hero-line-inner.accent {
   margin-bottom: 44px;
 }
 .footer-brand-col {
-  max-width: 330px;
+  max-width: 360px;
 }
 .footer-brand-col p {
   margin: 16px 0 16px;
   color: var(--text-faint);
   font-size: 12.8px;
+  line-height: 1.68;
+}
+.footer-brand-col .footer-tagline {
+  margin: 16px 0 4px;
+  color: var(--mint);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15.5px;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+.footer-brand-col .footer-catchphrase {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+}
+.footer-brand-col .footer-description {
+  margin: 0 0 10px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+.footer-brand-col .footer-blurb {
+  margin: 0 0 16px;
+  color: var(--text-faint);
+  font-size: 12.5px;
   line-height: 1.68;
 }
 .footer-badge {
@@ -2859,7 +2947,7 @@ html[lang='ja'] .hero-title .hero-line-inner.accent {
     display: none;
   }
   .hero-title {
-    font-size: clamp(52px, 7vw, 88px);
+    font-size: clamp(38px, 4.7vw, 64px);
   }
 }
 
@@ -2997,8 +3085,11 @@ html[lang='ja'] .hero-title .hero-line-inner.accent {
     min-height: 0;
   }
   .hero-title {
-    font-size: clamp(42px, 12vw, 62px);
-    letter-spacing: -0.055em;
+    font-size: clamp(30px, 7.4vw, 52px);
+    letter-spacing: -0.05em;
+  }
+  html[lang='ja'] .hero-title {
+    font-size: clamp(24px, 6.2vw, 34px);
   }
   .hero-lead {
     font-size: 15px;
@@ -3137,11 +3228,27 @@ html[lang='ja'] .hero-title .hero-line-inner.accent {
     padding: 11px 16px;
     font-size: 13px;
   }
+  .hero-brand {
+    gap: 8px;
+  }
+  .hero-brand-name {
+    font-size: 19px;
+  }
+  .hero-brand-sep {
+    width: 18px;
+  }
+  .hero-brand-tagline {
+    font-size: 13px;
+  }
+  .hero-description {
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+  }
   .hero-title {
-    font-size: 40px;
+    font-size: clamp(28px, 7.2vw, 36px);
   }
   html[lang='ja'] .hero-title {
-    font-size: clamp(30px, 8.4vw, 38px);
+    font-size: clamp(24px, 6.4vw, 30px);
   }
   .topology-map {
     height: 320px;

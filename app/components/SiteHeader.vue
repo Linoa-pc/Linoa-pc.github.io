@@ -63,9 +63,12 @@ onBeforeUnmount(() => {
 <template>
   <header class="site-header" :class="{ 'is-scrolled': scrolled, 'menu-open': menuOpen }">
     <div class="header-inner container-wide">
-      <NuxtLink :to="homeBase" class="brand" :aria-label="`Linoa ${t('nav.menu')}`">
+      <NuxtLink :to="homeBase" class="brand" :aria-label="`${t('brand.name')} ${t('brand.reading')}`">
         <span class="brand-mark"><img src="/icon-192.png" alt="" width="34" height="34" /></span>
-        <span class="brand-word">Linoa</span>
+        <span class="brand-text">
+          <span class="brand-word">{{ t('brand.name') }}</span>
+          <span class="brand-reading" lang="ja">{{ t('brand.reading') }}</span>
+        </span>
         <span class="brand-version">v0.2</span>
       </NuxtLink>
 

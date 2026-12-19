@@ -10,11 +10,17 @@ const home = computed(() => (locale.value === 'ja' ? '/ja' : '/'))
     <div class="container-wide">
       <div class="footer-main">
         <div class="footer-brand-col">
-          <NuxtLink :to="home" class="brand">
+          <NuxtLink :to="home" class="brand footer-brand-link">
             <span class="brand-mark"><img src="/icon-192.png" alt="" width="30" height="30" /></span>
-            <span class="brand-word">Linoa</span>
+            <span class="brand-text">
+              <span class="brand-word">{{ t('brand.name') }}</span>
+              <span class="brand-reading" lang="ja">{{ t('brand.reading') }}</span>
+            </span>
           </NuxtLink>
-          <p>{{ t('footer.blurb') }}</p>
+          <p class="footer-tagline">{{ t('brand.tagline') }}</p>
+          <p class="footer-catchphrase">{{ t('brand.catchphrase') }}</p>
+          <p class="footer-description">{{ t('brand.description') }}</p>
+          <p class="footer-blurb">{{ t('footer.blurb') }}</p>
           <div class="footer-badge">
             <span class="status-dot" />
             {{ t('docs.versionBadge') }}

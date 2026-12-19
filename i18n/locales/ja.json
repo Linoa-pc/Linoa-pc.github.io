@@ -1,6 +1,10 @@
 {
   "brand": {
-    "tagline": "プライベートな通信を、連合の力で。",
+    "name": "Linoa",
+    "reading": "リノア",
+    "tagline": "Connect Without Boundaries.",
+    "catchphrase": "Your Community. Your Server. Your Freedom.",
+    "description": "An Open Source Federated Communication Platform.",
     "version": "Protocol v0.2"
   },
   "nav": {
@@ -18,9 +22,9 @@
   },
   "hero": {
     "kicker": "オープンソース · 連合型 · エンドツーエンド暗号化",
-    "line1": "プライベートな通信を、",
-    "line2": "連合の力で。",
-    "lead": "Linoaは、人々が選んだサーバー上でコミュニティが動き、プライベートな会話がエンドツーエンド暗号化されたまま届く、オープンソースのコミュニケーション基盤です。中央に座る企業はいません。",
+    "line1": "あなたのコミュニティを。",
+    "line2": "あなたのサーバーを。",
+    "lead": "Linoa（リノア）は、人々が選んだサーバー上でコミュニティが動き、プライベートな会話がエンドツーエンド暗号化されたまま届く、オープンソースのコミュニケーション基盤です。中央に座る企業はいません。",
     "primary": "ドキュメントを読む",
     "secondary": "セルフホストする",
     "tertiary": "GitHub組織",
@@ -40,7 +44,9 @@
     "diagramSignal2": "権威コミット",
     "diagramFoot": "ホストベース連合 · Protocol v0.2",
     "e2eeTitle": "エンドツーエンド暗号化DM",
-    "e2eeSub": "MLS · サーバーは暗号文だけを中継"
+    "e2eeSub": "MLS · サーバーは暗号文だけを中継",
+    "line3": "あなたの自由を。",
+    "description": "オープンソースの連合型コミュニケーションプラットフォーム。"
   },
   "manifesto": {
     "kicker": "01 — マニフェスト",
@@ -202,7 +208,7 @@
     "tertiary": "GitHub組織"
   },
   "footer": {
-    "blurb": "プライベートな通信を、連合の力で。オープンなプロトコルを中心にした、オープンソースでセルフホスト可能な基盤です。",
+    "blurb": "セルフホスト可能なコミュニティ、エンドツーエンド暗号化DM、そしてオープンに公開されたプロトコル。Studio NØSaとコントリビューターが育てています。",
     "docsTitle": "ドキュメント",
     "projectTitle": "プロジェクト",
     "languageTitle": "言語",

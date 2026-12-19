@@ -1,6 +1,10 @@
 {
   "brand": {
-    "tagline": "Private communication, federated by design.",
+    "name": "Linoa",
+    "reading": "リノア",
+    "tagline": "Connect Without Boundaries.",
+    "catchphrase": "Your Community. Your Server. Your Freedom.",
+    "description": "An Open Source Federated Communication Platform.",
     "version": "Protocol v0.2"
   },
   "nav": {
@@ -18,9 +22,9 @@
   },
   "hero": {
     "kicker": "Open source · Federated · End-to-end encrypted",
-    "line1": "Private by default.",
-    "line2": "Federated by design.",
-    "lead": "Linoa is an open-source communication platform where communities run on servers people choose, and private conversations stay end-to-end encrypted. No single company sits in the middle.",
+    "line1": "Your Community.",
+    "line2": "Your Server.",
+    "lead": "Linoa is an open-source, federated communication platform where communities run on servers people choose, and private conversations stay end-to-end encrypted. No single company sits in the middle.",
     "primary": "Read the docs",
     "secondary": "Self-host Linoa",
     "tertiary": "GitHub organization",
@@ -40,7 +44,9 @@
     "diagramSignal2": "authority commit",
     "diagramFoot": "Host-based federation · Protocol v0.2",
     "e2eeTitle": "End-to-end encrypted DMs",
-    "e2eeSub": "MLS · servers relay ciphertext"
+    "e2eeSub": "MLS · servers relay ciphertext",
+    "line3": "Your Freedom.",
+    "description": "An Open Source Federated Communication Platform."
   },
   "manifesto": {
     "kicker": "01 — Manifesto",
@@ -202,7 +208,7 @@
     "tertiary": "GitHub organization"
   },
   "footer": {
-    "blurb": "Private communication, federated by design. An open-source, self-hostable platform built around an open protocol.",
+    "blurb": "Self-hostable communities, end-to-end encrypted DMs, and an open protocol built in the open by Studio NØSa and contributors.",
     "docsTitle": "Documentation",
     "projectTitle": "Project",
     "languageTitle": "Language",

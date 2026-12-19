@@ -10,9 +10,11 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
+      title: 'Linoa（リノア） — Connect Without Boundaries.',
       meta: [
         { name: 'theme-color', content: '#060708' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'description', content: 'An Open Source Federated Communication Platform.' },
       ],
       link: [
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },

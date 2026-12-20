@@ -54,7 +54,7 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 
 - Host-authoritative voice rooms and gateway signaling with signed federation relay.
 - WebRTC mesh audio/video, mute/deafen, screen sharing, speaking detection.
-- Push-to-talk, per-participant volume, noise suppression, and device selection.
+- Push-to-talk, per-participant volume, a 3-mode client-side noise filter (Off / Standard Web Audio DSP / Strong RNNoise WASM with fallback), and device selection.
 - Server-issued time-limited TURN credentials.
 - Future: SFU for larger calls, group DM calls, media E2EE, and recording considerations.
 

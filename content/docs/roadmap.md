@@ -18,7 +18,7 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 
 - **Server (Go, SQLite):** accounts, sessions, devices, password recovery, TOTP MFA, recovery codes, account deletion.
 - Communities, channels, categories, roles with position hierarchy, channel permission overrides, timeouts, kick/ban, invites and approval joins.
-- Messages, reactions, edits, verified deletion/redaction, attachments, avatars, icons, read state, idempotency keys, search, pins, threads, moderation reports (host-side queue with resolve/dismiss/reopen and federated forwarding), incoming webhooks (secret channel URLs, host-side execution, federated management), and event-sourced custom emoji & stickers (inline `:name:` rendering, sticker picker, settings management, and federated image proxying).
+- Messages, reactions, edits, verified deletion/redaction, attachments, avatars, icons, read state, idempotency keys, search, pins, threads, moderation reports (host-side queue with resolve/dismiss/reopen and federated forwarding), incoming/outgoing webhooks (secret channel URLs, HMAC-signed event deliveries, host-side execution, federated management), and event-sourced custom emoji & stickers (inline `:name:` rendering, sticker picker, settings management, and federated image proxying).
 - Signed event log with Ed25519 server keys, key history, rotation, and revocation recovery CLI.
 - WebSocket gateway with community streams, channel subscriptions, typing, and read-state updates.
 - Standalone admin page with users, communities, invites, federation blocklist, settings, metrics, audit log, and server backup download.

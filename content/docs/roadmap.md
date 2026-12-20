@@ -22,7 +22,7 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 - Signed event log with Ed25519 server keys, key history, rotation, and revocation recovery CLI.
 - WebSocket gateway with community streams, channel subscriptions, typing, and read-state updates.
 - Standalone admin page with users, communities, invites, federation blocklist, settings, metrics, audit log, and server backup download.
-- **Client (React/TypeScript):** messaging, message forwarding, replies, threads, mentions (including roles), search, unread state, notifications, themes, offline cache, multi-account switching, and PWA support.
+- **Client (React/TypeScript):** messaging, message forwarding, replies, threads (with per-thread mute), mentions (including roles), search, unread state, notifications (per-community/channel/thread levels and quiet hours), themes, offline cache, multi-account switching, and PWA support.
 
 ## Phase 2 — Host-based federation
 

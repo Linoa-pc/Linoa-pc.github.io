@@ -4,6 +4,80 @@ description: "How to run Linoa Server and the web client: build, configure, expo
 lead: "Linoa Server is a Go binary backed by SQLite. It can serve the built web client on the same origin, expose federation endpoints, and run behind a reverse proxy or tunnel on a public hostname."
 ---
 
+## Quick start (Docker Compose)
+
+The fastest way to run your own Linoa server is Docker Compose. You need:
+
+- Docker with the Compose plugin
+- A domain name whose DNS points to the server
+- Ports 80 and 443 reachable if you want Caddy to obtain HTTPS certificates automatically
+
+```bash
+git clone https://github.com/Linoa-pc/Linoa.git
+cd Linoa
+cp .env.example .env
+```
+
+Edit `.env` and set at least:
+
+```dotenv
+LINOA_SERVER_NAME=chat.example.org
+LINOA_CORS_ORIGIN=https://chat.example.org
+```
+
+Then start the server and bundled Caddy reverse proxy:
+
+```bash
+docker compose up -d --build
+```
+
+Caddy obtains and renews TLS certificates automatically and proxies all Linoa traffic (REST API, `/gateway/` WebSockets, `/federation/`, `/.well-known/`, and the web client) to the server. Open `https://chat.example.org` — the first registered account becomes the server administrator. Server state (SQLite database, server identity, signing keys, VAPID keys, and media) persists in the `linoa-data` Docker volume.
+
+<Callout title="Using your own reverse proxy or Cloudflare Tunnel" tone="info">
+Start only the Linoa service and point your proxy or tunnel at `http://127.0.0.1:8080`:
+
+```bash
+docker compose up -d --build linoa
+```
+
+The `linoa` service publishes port 8080 on loopback only. Do not expose it directly to the public Internet over plain HTTP; terminate HTTPS in front of it.
+</Callout>
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `LINOA_SERVER_NAME` | Permanent public hostname without scheme (e.g. `chat.example.org`). Also used by Caddy as the TLS site address. |
+| `LINOA_DISPLAY_NAME` | Human-readable server name shown in the UI and descriptor on first boot. |
+| `LINOA_REGISTRATION_MODE` | Initial registration policy: `open`, `invite`, or `closed`. The first account is always allowed. |
+| `LINOA_CORS_ORIGIN` | Browser origin allowed to call the API, e.g. `https://chat.example.org`. |
+| `LINOA_LISTEN`, `LINOA_DATA_DIR`, `LINOA_CLIENT_DIR` | Bind address (`0.0.0.0:8080` in Docker), data directory (`/data`), and built client directory (`/app/client`). Usually leave these as configured in Compose. |
+| `LINOA_TURN_URLS`, `LINOA_TURN_SECRET`, `LINOA_TURN_TTL` | Optional STUN/TURN configuration for voice and video. |
+| `LINOA_SMTP_ADDR`, `LINOA_SMTP_FROM`, `LINOA_SMTP_USERNAME`, `LINOA_SMTP_PASSWORD`, `LINOA_SMTP_TLS` | Optional SMTP settings for email verification during registration. |
+| `LINOA_PUSH_RELAY_URL`, `LINOA_PUSH_RELAY_SECRET` | Optional mobile push relay bridge for APNs/FCM tokens. |
+
+Explicit command-line flags take precedence over environment variables.
+
+### Useful commands
+
+```bash
+# Follow server logs
+docker compose logs -f linoa
+
+# Stop without deleting data
+docker compose down
+
+# Upgrade (rebuild after pulling new source)
+git pull
+docker compose up -d --build
+
+# Back up from the admin UI, or copy the Docker volume
+```
+
+<Callout title="Data lives in the Docker volume" tone="warn">
+`docker compose down -v` deletes the `linoa-data` volume and all server data, including your server identity and signing keys. Back up first, and never change `LINOA_SERVER_NAME` after the first boot against the same data directory.
+</Callout>
+
 ## Requirements
 
 - Go 1.27+ to build the server
@@ -11,7 +85,7 @@ lead: "Linoa Server is a Go binary backed by SQLite. It can serve the built web 
 - A public hostname with HTTPS (direct TLS termination, a reverse proxy, or a Cloudflare Tunnel) for federation
 - Optional: coturn or another TURN service for voice/video across restrictive NATs
 
-## Build
+## Manual build (without Docker)
 
 ```bash
 # Server

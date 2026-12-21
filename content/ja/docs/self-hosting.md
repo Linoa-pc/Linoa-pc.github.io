@@ -4,6 +4,80 @@ description: "Linoa ServerとWebクライアントの運営方法：ビルド、
 lead: "Linoa ServerはSQLiteを使うGoバイナリです。ビルド済みWebクライアントを同一オリジンで配信し、連合エンドポイントを公開し、リバースプロキシやトンネルの背後で公開ホスト名として動かせます。"
 ---
 
+## クイックスタート（Docker Compose）
+
+Linoaサーバーを最短で立てるにはDocker Composeを使います。用意するもの:
+
+- DockerとComposeプラグイン
+- このサーバーを指すドメイン名
+- CaddyにHTTPS証明書を自動取得させる場合は、外部から到達できる80番・443番ポート
+
+```bash
+git clone https://github.com/Linoa-pc/Linoa.git
+cd Linoa
+cp .env.example .env
+```
+
+`.env` を開き、最低限次の2つを自分の環境に合わせて変更します:
+
+```dotenv
+LINOA_SERVER_NAME=chat.example.org
+LINOA_CORS_ORIGIN=https://chat.example.org
+```
+
+サーバーと同梱のCaddyリバースプロキシを起動します:
+
+```bash
+docker compose up -d --build
+```
+
+CaddyがTLS証明書を自動取得・更新し、Linoaの全トラフィック（REST API、`/gateway/` WebSocket、`/federation/`、`/.well-known/`、Webクライアント）をサーバーへ転送します。`https://chat.example.org` を開き、最初に登録したアカウントがサーバー管理者になります。SQLiteデータベース、サーバーID、署名鍵、VAPID鍵、メディアはDockerボリューム `linoa-data` に永続保存されます。
+
+<Callout title="独自のリバースプロキシやCloudflare Tunnelを使う場合" tone="info">
+Linoaサービスだけを起動し、リバースプロキシやトンネルの転送先を `http://127.0.0.1:8080` に設定します:
+
+```bash
+docker compose up -d --build linoa
+```
+
+`linoa` サービスは8080番ポートをループバックにのみ公開します。平文HTTPでインターネットへ直接公開せず、必ず前段でHTTPSを終端してください。
+</Callout>
+
+### 環境変数
+
+| 変数 | 用途 |
+| --- | --- |
+| `LINOA_SERVER_NAME` | スキームなしの恒久的な公開ホスト名（例: `chat.example.org`）。CaddyのTLSサイトアドレスにも使われます。 |
+| `LINOA_DISPLAY_NAME` | 初回起動時にUIとdescriptorへ表示されるサーバー名。 |
+| `LINOA_REGISTRATION_MODE` | 初回の登録ポリシー: `open`、`invite`、`closed`。最初のアカウントは常に登録可能です。 |
+| `LINOA_CORS_ORIGIN` | API呼び出しを許可するブラウザオリジン（例: `https://chat.example.org`）。 |
+| `LINOA_LISTEN`、`LINOA_DATA_DIR`、`LINOA_CLIENT_DIR` | 待ち受けアドレス（Docker内では `0.0.0.0:8080`）、データディレクトリ（`/data`）、ビルド済みクライアント（`/app/client`）。通常はComposeの設定のままで問題ありません。 |
+| `LINOA_TURN_URLS`、`LINOA_TURN_SECRET`、`LINOA_TURN_TTL` | 音声・ビデオ通話用の任意のSTUN/TURN設定。 |
+| `LINOA_SMTP_ADDR`、`LINOA_SMTP_FROM`、`LINOA_SMTP_USERNAME`、`LINOA_SMTP_PASSWORD`、`LINOA_SMTP_TLS` | 登録時のメール確認を使う場合の任意のSMTP設定。 |
+| `LINOA_PUSH_RELAY_URL`、`LINOA_PUSH_RELAY_SECRET` | APNs/FCMトークン向けの任意のモバイルPushリレーブリッジ設定。 |
+
+コマンドラインフラグを明示した場合は、環境変数よりフラグが優先されます。
+
+### よく使うコマンド
+
+```bash
+# サーバーログを追う
+docker compose logs -f linoa
+
+# データを消さずに停止
+docker compose down
+
+# アップグレード（新しいソースを取得して再ビルド）
+git pull
+docker compose up -d --build
+
+# バックアップは管理UIから取得するか、Dockerボリュームをコピー
+```
+
+<Callout title="データはDockerボリュームにあります" tone="warn">
+`docker compose down -v` は `linoa-data` ボリュームを削除し、サーバーIDや署名鍵を含む全データを失います。事前にバックアップし、同じデータディレクトリで初回起動した後は `LINOA_SERVER_NAME` を変更しないでください。
+</Callout>
+
 ## 必要なもの
 
 - サーバーのビルドにGo 1.27以上
@@ -11,7 +85,7 @@ lead: "Linoa ServerはSQLiteを使うGoバイナリです。ビルド済みWeb�
 - 連合を行う場合はHTTPS付きの公開ホスト名（直接TLS終端、リバースプロキシ、Cloudflare Tunnelなど）
 - 任意：NAT越えの音声／ビデオ用にcoturnなどのTURNサービス
 
-## ビルド
+## 手動ビルド（Dockerを使わない場合）
 
 ```bash
 # サーバー

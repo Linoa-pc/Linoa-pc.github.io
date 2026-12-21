@@ -301,6 +301,11 @@
     "windowsStatus": "Windows build · app runtime tested on Windows",
     "macStatus": "Built on GitHub Actions macOS runner · not yet runtime tested",
     "linuxStatus": "Built on GitHub Actions Ubuntu runner · not yet runtime tested",
-    "testingNote": "Verification status: the Windows app runtime has been tested on Windows (installer upgrade flow still unverified). macOS and Linux artifacts are built by GitHub Actions runners and have not been installed or runtime-tested yet. Current builds are unsigned, so OS security warnings may appear. Please report issues on GitHub."
+    "testingNote": "Verification status: the Windows app runtime has been tested on Windows (installer upgrade flow still unverified). macOS, Linux, and Android artifacts are built by GitHub Actions runners; macOS/Linux packages have not been installed or runtime-tested, and the Android APK has not yet been tested on a physical device. Current builds are unsigned, so OS security warnings may appear. Please report issues on GitHub.",
+    "androidTitle": "Android",
+    "androidBody": "Signed arm64 APK attached directly to GitHub Releases for sideloading. Enable installation from unknown apps to install it.",
+    "androidBtn": "Get Android APK",
+    "androidStatus": "CI-signed release APK · not yet runtime-tested on a device",
+    "iosNote": "iOS builds are not distributed via GitHub Releases (Apple distribution requires macOS/Xcode signing and App Store or TestFlight)."
   }
 }

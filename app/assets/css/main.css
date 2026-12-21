@@ -3436,7 +3436,7 @@ html[lang='ja'] .hero-title .hero-line-inner.accent {
 }
 .download-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 16px;
 }
 .download-card {
@@ -3591,4 +3591,11 @@ html[lang='ja'] .hero-title .hero-line-inner.accent {
   color: #ffcf87;
   border-color: rgba(255, 190, 90, 0.3);
   background: rgba(255, 190, 90, 0.06);
+}
+
+.download-ios-note {
+  margin: 14px 0 0;
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.6;
 }

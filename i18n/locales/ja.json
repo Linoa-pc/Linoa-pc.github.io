@@ -301,6 +301,11 @@
     "windowsStatus": "Windowsビルド · Windows実機でアプリ動作確認済み",
     "macStatus": "GitHub Actions macOSランナーでビルド · 実機動作は未検証",
     "linuxStatus": "GitHub Actions Ubuntuランナーでビルド · 実機動作は未検証",
-    "testingNote": "検証状況: Windows版アプリはWindows実機で動作確認済みです（インストーラーのアップグレード手順は未検証）。macOS版・Linux版はGitHub Actionsランナー上で生成したのみで、インストール・起動などの実機検証はまだ行っていません。現在のビルドは未署名のため、OSのセキュリティ警告が表示される場合があります。不具合はGitHubで報告してください。"
+    "testingNote": "検証状況: Windows版アプリはWindows実機で動作確認済みです（インストーラーのアップグレード手順は未検証）。macOS版・Linux版・Android版はGitHub Actionsランナー上で生成したもので、macOS/Linuxのインストール・起動やAndroid APKの実機検証はまだ行っていません。現在のビルドは未署名のため、OSのセキュリティ警告が表示される場合があります。不具合はGitHubで報告してください。",
+    "androidTitle": "Android",
+    "androidBody": "GitHub Releasesに直接添付された署名済みarm64 APK。サイドロード用で、インストール時に「不明なアプリからのインストール」を許可してください。",
+    "androidBtn": "Android APKを入手",
+    "androidStatus": "CIで署名済みリリースAPK · 実機での動作確認は未実施",
+    "iosNote": "iOSビルドはGitHub Releasesでは配布していません（Appleの配布にはmacOS/Xcodeでの署名とApp StoreまたはTestFlightが必要です）。"
   }
 }

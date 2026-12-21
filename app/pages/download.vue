@@ -69,7 +69,17 @@ useSeoMeta({
               {{ t('download.linuxBtn') }} ↗
             </a>
           </article>
+          <article class="download-card">
+            <div class="download-card-icon">AND</div>
+            <h2>{{ t('download.androidTitle') }}</h2>
+            <p>{{ t('download.androidBody') }}</p>
+            <div class="download-status warn">{{ t('download.androidStatus') }}</div>
+            <a class="btn btn-outline" :href="releasesUrl" target="_blank" rel="noopener">
+              {{ t('download.androidBtn') }} ↗
+            </a>
+          </article>
         </div>
+        <p class="download-ios-note">{{ t('download.iosNote') }}</p>
       </div>
     </section>
 

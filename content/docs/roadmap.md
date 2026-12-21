@@ -34,6 +34,7 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 - Origin-signed event submission, inbox delivery, pull catch-up, retries, and visibility stubs.
 - Federated attachments, media proxying, remote profiles/avatars, and profile update events.
 - Federation server blocklist and remote invite resolution.
+- Host-signed community checkpoints with participant checkpoint gossip, durable equivocation proofs, and an admin System-page verifier.
 - Operator-driven host migration: freeze, signed acceptance, export/import, `community.authority_changed` commit, old-host `301 moved`, and participant switch.
 - Pinned messages, threads, search, and voice signaling across servers.
 
@@ -64,7 +65,7 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 **Status:** reserved in protocol v0.2; not yet implemented.
 
 - Replicated community authority (`authority.mode = "replicated"`), multi-replica delivery, failover, and authority changes.
-- Host equivocation detection, checkpoints, and transparency/gossip mechanisms.
+- Broader host equivocation accountability: host-signed checkpoints and participant gossip with stored proofs are implemented; a global transparency log and non-repudiation gossip remain future work.
 - Sequencer handoff for E2EE conversations.
 - Account migration between home servers anchored by identity keys.
 - Command execution engines and richer ecosystem integrations (reference server bot accounts with slash-command registration/autocomplete, webhooks, custom emoji, threads, and search are implemented).

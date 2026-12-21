@@ -297,6 +297,10 @@
     "noteTitle": "アップデート",
     "noteBody": "アプリのメニュー「Check for Updates…」から、GitHub Releasesの署名付き最新版を確認・インストールできます。過去のリリースもGitHubで確認できます。",
     "allReleases": "GitHubですべてのリリースを見る",
-    "selfHost": "Linoaサーバーをセルフホストする"
+    "selfHost": "Linoaサーバーをセルフホストする",
+    "windowsStatus": "Windowsビルド · Windows実機でアプリ動作確認済み",
+    "macStatus": "GitHub Actions macOSランナーでビルド · 実機動作は未検証",
+    "linuxStatus": "GitHub Actions Ubuntuランナーでビルド · 実機動作は未検証",
+    "testingNote": "検証状況: Windows版アプリはWindows実機で動作確認済みです（インストーラーのアップグレード手順は未検証）。macOS版・Linux版はGitHub Actionsランナー上で生成したのみで、インストール・起動などの実機検証はまだ行っていません。現在のビルドは未署名のため、OSのセキュリティ警告が表示される場合があります。不具合はGitHubで報告してください。"
   }
 }

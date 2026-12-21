@@ -297,6 +297,10 @@
     "noteTitle": "Updates",
     "noteBody": "Use “Check for Updates…” in the app menu to fetch the latest signed release from GitHub Releases. Release notes and older downloads live on GitHub.",
     "allReleases": "All releases on GitHub",
-    "selfHost": "Self-host a Linoa server"
+    "selfHost": "Self-host a Linoa server",
+    "windowsStatus": "Windows build · app runtime tested on Windows",
+    "macStatus": "Built on GitHub Actions macOS runner · not yet runtime tested",
+    "linuxStatus": "Built on GitHub Actions Ubuntu runner · not yet runtime tested",
+    "testingNote": "Verification status: the Windows app runtime has been tested on Windows (installer upgrade flow still unverified). macOS and Linux artifacts are built by GitHub Actions runners and have not been installed or runtime-tested yet. Current builds are unsigned, so OS security warnings may appear. Please report issues on GitHub."
   }
 }

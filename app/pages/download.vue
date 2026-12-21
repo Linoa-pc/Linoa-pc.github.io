@@ -40,11 +40,13 @@ useSeoMeta({
 
     <section class="download-section">
       <div class="container-wide">
+        <p class="download-caveat">{{ t('download.testingNote') }}</p>
         <div class="download-grid">
           <article class="download-card">
             <div class="download-card-icon">WIN</div>
             <h2>{{ t('download.windowsTitle') }}</h2>
             <p>{{ t('download.windowsBody') }}</p>
+            <div class="download-status ok">{{ t('download.windowsStatus') }}</div>
             <a class="btn btn-outline" :href="releasesUrl" target="_blank" rel="noopener">
               {{ t('download.windowsBtn') }} ↗
             </a>
@@ -53,6 +55,7 @@ useSeoMeta({
             <div class="download-card-icon">MAC</div>
             <h2>{{ t('download.macTitle') }}</h2>
             <p>{{ t('download.macBody') }}</p>
+            <div class="download-status warn">{{ t('download.macStatus') }}</div>
             <a class="btn btn-outline" :href="releasesUrl" target="_blank" rel="noopener">
               {{ t('download.macBtn') }} ↗
             </a>
@@ -61,6 +64,7 @@ useSeoMeta({
             <div class="download-card-icon">LIN</div>
             <h2>{{ t('download.linuxTitle') }}</h2>
             <p>{{ t('download.linuxBody') }}</p>
+            <div class="download-status warn">{{ t('download.linuxStatus') }}</div>
             <a class="btn btn-outline" :href="releasesUrl" target="_blank" rel="noopener">
               {{ t('download.linuxBtn') }} ↗
             </a>

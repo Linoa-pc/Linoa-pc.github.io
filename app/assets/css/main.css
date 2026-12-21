@@ -3560,3 +3560,35 @@ html[lang='ja'] .hero-title .hero-line-inner.accent {
     grid-template-columns: 1fr;
   }
 }
+
+.download-caveat {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 190, 90, 0.35);
+  border-left: 3px solid rgba(255, 190, 90, 0.85);
+  border-radius: 12px;
+  background: rgba(255, 190, 90, 0.06);
+  color: var(--text-dim);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.download-status {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.02);
+}
+.download-status.ok {
+  color: var(--mint);
+  border-color: rgba(var(--mint-rgb), 0.3);
+  background: rgba(var(--mint-rgb), 0.06);
+}
+.download-status.warn {
+  color: #ffcf87;
+  border-color: rgba(255, 190, 90, 0.3);
+  background: rgba(255, 190, 90, 0.06);
+}

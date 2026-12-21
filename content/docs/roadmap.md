@@ -18,7 +18,7 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 
 - **Server (Go, SQLite):** accounts, sessions, devices, password recovery, TOTP MFA, recovery codes, account deletion, optional proof-of-work registration protection, and optional SMTP email verification.
 - Communities, channels, categories, roles with position hierarchy, channel permission overrides, timeouts, kick/ban, invites and approval joins.
-- Server-managed bot accounts with long-lived Bearer tokens, BOT badges in messages/member lists/profiles, login rejection, and revocation on delete.
+- Server-managed bot accounts with long-lived Bearer tokens, BOT badges in messages/member lists/profiles, login rejection, revocation on delete, and slash command registration with client `/` autocomplete.
 - Messages, reactions, edits, verified deletion/redaction, attachments, avatars, icons, read state, idempotency keys, search, pins, threads, moderation reports (host-side queue with resolve/dismiss/reopen and federated forwarding), incoming/outgoing webhooks (secret channel URLs, HMAC-signed event deliveries, host-side execution, federated management), push wake notifications (Web Push, UnifiedPush, and an HMAC-signed mobile relay bridge for APNs/FCM tokens), and event-sourced custom emoji & stickers (inline `:name:` rendering, sticker picker, settings management, and federated image proxying).
 - Signed event log with Ed25519 server keys, key history, rotation, and revocation recovery CLI.
 - WebSocket gateway with community streams, channel subscriptions, typing, and read-state updates.
@@ -67,7 +67,7 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 - Host equivocation detection, checkpoints, and transparency/gossip mechanisms.
 - Sequencer handoff for E2EE conversations.
 - Account migration between home servers anchored by identity keys.
-- Command frameworks and richer ecosystem integrations (reference server bot accounts, webhooks, custom emoji, threads, and search are implemented).
+- Command execution engines and richer ecosystem integrations (reference server bot accounts with slash-command registration/autocomplete, webhooks, custom emoji, threads, and search are implemented).
 - Native app polish, third-party server implementations, and a published conformance suite.
 
 ## How to read this roadmap

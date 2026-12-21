@@ -41,6 +41,7 @@ const home = computed(() => (locale.value === 'ja' ? '/ja' : '/'))
             <NuxtLink :to="docs('protocol')">{{ t('footer.docsProtocol') }}</NuxtLink>
             <NuxtLink :to="docs('roadmap')">{{ t('footer.docsRoadmap') }}</NuxtLink>
             <NuxtLink :to="docs('contributing')">{{ t('footer.docsContributing') }}</NuxtLink>
+            <NuxtLink :to="locale === 'ja' ? '/ja/download' : '/download'">{{ t('footer.download') }}</NuxtLink>
             <a href="https://github.com/Linoa-pc" target="_blank" rel="noopener">{{ t('footer.github') }} ↗</a>
             <a href="https://github.com/Linoa-pc/Linoa-pc.github.io/blob/main/LICENSE" target="_blank" rel="noopener">{{ t('footer.license') }}</a>
           </div>

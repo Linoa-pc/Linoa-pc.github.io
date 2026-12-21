@@ -7,11 +7,14 @@ const menuOpen = ref(false)
 
 const homeBase = computed(() => (locale.value === 'ja' ? '/ja' : '/'))
 const docsHome = computed(() => docsPath(locale.value))
+const downloadPath = computed(() => (locale.value === 'ja' ? '/ja/download' : '/download'))
 const altLocale = computed(() => (locale.value === 'ja' ? 'en' : 'ja'))
 const altPath = computed(() => {
   const p = route.path.replace(/\/+$/, '') || '/'
   if (p === '/docs') return '/ja/docs'
   if (p === '/ja/docs') return '/docs'
+  if (p === '/download') return '/ja/download'
+  if (p === '/ja/download') return '/download'
   if (p.startsWith('/docs/')) return `/ja/docs/${p.slice('/docs/'.length)}`
   if (p.startsWith('/ja/docs/')) return `/docs/${p.slice('/ja/docs/'.length)}`
   if (locale.value === 'ja') return '/'
@@ -24,6 +27,7 @@ const navItems = computed(() => [
   { href: `${homeBase.value}#capabilities`, label: t('nav.capabilities') },
   { href: `${homeBase.value}#protocol`, label: t('nav.protocol') },
   { href: `${homeBase.value}#status`, label: t('nav.status') },
+  { href: downloadPath.value, label: t('nav.download'), download: true },
   { href: docsHome.value, label: t('nav.docs'), docs: true },
 ])
 
@@ -77,7 +81,7 @@ onBeforeUnmount(() => {
           v-for="item in navItems"
           :key="item.href"
           :to="item.href"
-          :class="{ active: item.docs && route.path.includes('/docs') }"
+          :class="{ active: (item.docs && route.path.includes('/docs')) || (item.download && route.path.includes('/download')) }"
         >
           {{ item.label }}
         </NuxtLink>

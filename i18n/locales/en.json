@@ -18,7 +18,8 @@
     "menu": "Menu",
     "closeMenu": "Close menu",
     "github": "GitHub",
-    "selfHost": "Self-host"
+    "selfHost": "Self-host",
+    "download": "Download"
   },
   "hero": {
     "kicker": "Open source · Federated · End-to-end encrypted",
@@ -225,7 +226,8 @@
     "english": "English",
     "japanese": "日本語",
     "copyright": "Studio NØSa · Linoa is free software under AGPL-3.0.",
-    "site": "linoa-pc.github.io"
+    "site": "linoa-pc.github.io",
+    "download": "Desktop app"
   },
   "docs": {
     "title": "Documentation",
@@ -266,5 +268,35 @@
     "lead": "The page you were looking for does not exist, or it may have moved.",
     "home": "Back to home",
     "docs": "Read the docs"
+  },
+  "download": {
+    "kicker": "Desktop app · Tauri 2",
+    "title": "Linoa, on your desktop.",
+    "lead": "A native Tauri shell for Linoa with tray support, native notifications, remembered servers, and secure link handling — connected to the server you choose.",
+    "latest": "Download latest release",
+    "source": "Source code (AGPL-3.0)",
+    "windowsTitle": "Windows",
+    "windowsBody": "NSIS installer for x64 with a WebView2 bootstrapper. Recommended for Windows 10 and 11.",
+    "windowsBtn": "Get Windows installer",
+    "macTitle": "macOS",
+    "macBody": "Apple Silicon and Intel builds are published as DMG files on the releases page.",
+    "macBtn": "View macOS downloads",
+    "linuxTitle": "Linux",
+    "linuxBody": "AppImage, .deb, and .rpm packages are built for every release.",
+    "linuxBtn": "View Linux downloads",
+    "featuresKicker": "Built for desktop",
+    "featuresTitle": "Small shell. Real desktop behavior.",
+    "feat1t": "Native notifications",
+    "feat1b": "Web notifications are bridged to the operating system. Click a notification to bring Linoa back to the front.",
+    "feat2t": "Tray & single instance",
+    "feat2b": "Close to the tray and reopen anytime. Launching Linoa again focuses the existing window instead of starting a second copy.",
+    "feat3t": "Remembered servers",
+    "feat3b": "The app restores the last server you opened and remembers window size, position, and fullscreen state.",
+    "feat4t": "Safe navigation",
+    "feat4b": "Only the selected server can load inside the app. Other links open in your default browser, and media permissions are scoped to that origin.",
+    "noteTitle": "Updates",
+    "noteBody": "Use “Check for Updates…” in the app menu to fetch the latest signed release from GitHub Releases. Release notes and older downloads live on GitHub.",
+    "allReleases": "All releases on GitHub",
+    "selfHost": "Self-host a Linoa server"
   }
 }

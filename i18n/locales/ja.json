@@ -18,7 +18,8 @@
     "menu": "メニュー",
     "closeMenu": "メニューを閉じる",
     "github": "GitHub",
-    "selfHost": "セルフホスト"
+    "selfHost": "セルフホスト",
+    "download": "ダウンロード"
   },
   "hero": {
     "kicker": "オープンソース · 連合型 · エンドツーエンド暗号化",
@@ -225,7 +226,8 @@
     "english": "English",
     "japanese": "日本語",
     "copyright": "Studio NØSa · LinoaはAGPL-3.0のフリーソフトウェアです。",
-    "site": "linoa-pc.github.io"
+    "site": "linoa-pc.github.io",
+    "download": "デスクトップアプリ"
   },
   "docs": {
     "title": "ドキュメント",
@@ -266,5 +268,35 @@
     "lead": "お探しのページは存在しないか、移動した可能性があります。",
     "home": "ホームへ戻る",
     "docs": "ドキュメントを読む"
+  },
+  "download": {
+    "kicker": "デスクトップアプリ · Tauri 2",
+    "title": "Linoaを、デスクトップで。",
+    "lead": "トレイ常駐、ネイティブ通知、前回サーバーの復元、安全なリンク処理を備えたTauri製ネイティブシェル。選んだLinoaサーバーにそのまま接続できます。",
+    "latest": "最新リリースをダウンロード",
+    "source": "ソースコード（AGPL-3.0）",
+    "windowsTitle": "Windows",
+    "windowsBody": "WebView2ブートストラッパー同梱のx64向けNSISインストーラー。Windows 10/11におすすめです。",
+    "windowsBtn": "Windows版を入手",
+    "macTitle": "macOS",
+    "macBody": "Apple Silicon／Intel向けビルドをリリースページのDMGで配布します。",
+    "macBtn": "macOS版を見る",
+    "linuxTitle": "Linux",
+    "linuxBody": "AppImage・.deb・.rpmパッケージを各リリースでビルドします。",
+    "linuxBtn": "Linux版を見る",
+    "featuresKicker": "デスクトップのために",
+    "featuresTitle": "小さなシェル。ちゃんとデスクトップアプリ。",
+    "feat1t": "ネイティブ通知",
+    "feat1b": "Webの通知をOSのネイティブ通知へブリッジ。通知をクリックするとLinoaウィンドウが前面に戻ります。",
+    "feat2t": "トレイ常駐と単一インスタンス",
+    "feat2b": "閉じてもトレイに常駐し、いつでも再表示。二重起動しても新しいコピーは作らず既存ウィンドウをフォーカスします。",
+    "feat3t": "前回のサーバーを記憶",
+    "feat3b": "最後に開いたサーバーを次回起動時に復元し、ウィンドウのサイズ・位置・フルスクリーン状態も保存します。",
+    "feat4t": "安全なナビゲーション",
+    "feat4b": "アプリ内で読み込めるのは選択中のサーバーのみ。外部リンクは既定ブラウザで開き、メディア権限もそのオリジンに限定します。",
+    "noteTitle": "アップデート",
+    "noteBody": "アプリのメニュー「Check for Updates…」から、GitHub Releasesの署名付き最新版を確認・インストールできます。過去のリリースもGitHubで確認できます。",
+    "allReleases": "GitHubですべてのリリースを見る",
+    "selfHost": "Linoaサーバーをセルフホストする"
   }
 }

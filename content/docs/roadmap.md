@@ -47,7 +47,7 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 - Per-conversation sequencer, opaque envelopes, per-device mailboxes and acknowledgements.
 - 1:1 and group DMs, membership/device changes via commits, DM policy and message requests, peer blocking.
 - Client-side encrypted DM attachments and passphrase-encrypted E2EE backup/restore.
-- 1:1 DM voice/video calls signaled inside MLS application messages.
+- 1:1 and group DM voice/video mesh calls signaled inside MLS application messages (deterministic peer-to-peer mesh negotiation).
 
 ## Phase 4 — Voice & video
 
@@ -57,7 +57,7 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 - WebRTC mesh audio/video, mute/deafen, screen sharing, speaking detection.
 - Push-to-talk, per-participant volume, a 3-mode client-side noise filter (Off / Standard Web Audio DSP / Strong RNNoise WASM with fallback), and device selection.
 - Server-issued time-limited TURN credentials.
-- Future: SFU for larger calls, group DM calls, media E2EE, and recording considerations.
+- Future: SFU for larger calls, media E2EE, and recording considerations.
 
 ## Phase 5 — Distributed communities & ecosystem
 

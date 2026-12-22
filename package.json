@@ -2,7 +2,7 @@
   "name": "linoa-website",
   "private": true,
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Linoa official website and documentation",
   "license": "AGPL-3.0-only",
   "scripts": {

@@ -73,7 +73,7 @@ onBeforeUnmount(() => {
           <span class="brand-word">{{ t('brand.name') }}</span>
           <span class="brand-reading" lang="ja">{{ t('brand.reading') }}</span>
         </span>
-        <span class="brand-version">v0.2</span>
+        <span class="brand-version">v0.3.0</span>
       </NuxtLink>
 
       <nav class="desktop-nav" aria-label="Primary">

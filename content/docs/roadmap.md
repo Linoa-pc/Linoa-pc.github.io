@@ -14,12 +14,14 @@ lead: "Linoa is built in phases: first a single-server MVP, then host-based fede
 
 ## Phase 1 — Single-server MVP
 
-**Status:** working reference implementation covers the core MVP and beyond.
+**Status:** Linoa 0.3.0 reference implementation covers the core MVP and beyond.
 
 - **Server (Go, SQLite):** accounts, sessions, devices, password recovery, TOTP MFA, recovery codes, account deletion, optional proof-of-work registration protection, and optional SMTP email verification.
 - Communities, channels, categories, roles with position hierarchy, channel permission overrides, timeouts, kick/ban, invites and approval joins.
 - Server-managed bot accounts with long-lived Bearer tokens, BOT badges in messages/member lists/profiles, login rejection, revocation on delete, and slash command registration with client `/` autocomplete.
 - Messages, reactions, edits, verified deletion/redaction, attachments, avatars, icons, read state, idempotency keys, search, pins, threads, moderation reports (host-side queue with resolve/dismiss/reopen and federated forwarding), incoming/outgoing webhooks (secret channel URLs, HMAC-signed event deliveries, host-side execution, federated management), push wake notifications (Web Push, UnifiedPush, and an HMAC-signed mobile relay bridge for APNs/FCM tokens), and event-sourced custom emoji & stickers (inline `:name:` rendering, sticker picker, settings management, and federated image proxying).
+- Channel slow mode (`slowmode_seconds`, `429 rate_limited` enforcement, owner/`manage_messages` bypass), scheduled messages (persistent queue, background worker, schedule/list/cancel UI), and message edit history (original and each edit in a modal).
+- Call stage layout with ~70/30 call/chat split, full-screen call stage, click-to-fullscreen screen-share/video tiles, and clickable `http(s)` links in channel and DM messages.
 - OAuth 2.0 Authorization Code + PKCE for third-party apps and integrations: public/confidential clients, scoped access and rotating refresh tokens with reuse detection, a consent screen, an Apps & integrations screen, and gateway/E2EE scope enforcement.
 - Signed event log with Ed25519 server keys, key history, rotation, and revocation recovery CLI.
 - WebSocket gateway with community streams, channel subscriptions, typing, and read-state updates.

@@ -77,7 +77,7 @@ const docsHome = computed(() => docsPath(locale.value, ''))
           <div class="topology-head">
             <div class="traffic"><i /><i /><i /></div>
             <span class="topology-title">{{ t('hero.diagramTitle') }}</span>
-            <span class="topology-live"><span class="status-dot" />v0.2</span>
+            <span class="topology-live"><span class="status-dot" />v0.3.0</span>
           </div>
 
           <div class="topology-map">

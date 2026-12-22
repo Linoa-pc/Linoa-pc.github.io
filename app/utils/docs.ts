@@ -24,6 +24,7 @@ export const DOC_GROUPS: DocNavGroup[] = [
       { slug: 'protocol', navKey: 'navProtocol', sectionKey: 'navProtocol' },
       { slug: 'security', navKey: 'navSecurity', sectionKey: 'navSecurity' },
       { slug: 'voice', navKey: 'navVoice', sectionKey: 'navVoice' },
+      { slug: 'apps', navKey: 'navApps', sectionKey: 'navApps' },
     ],
   },
   {

@@ -69,6 +69,8 @@ v0.2は、概要、識別子とディスカバリ、イベント、サーバー�
 
 クライアントはホームサーバーとだけ通信します。`/api/v1` のREST APIが認証、アカウント、デバイス、コミュニティ、チャンネル、メッセージ、リアクション、添付、既読状態、検索、E2EEのKeyPackage／メールボックス、通知設定、音声ICEサーバー、管理操作を扱います。
 
+サードパーティアプリはOAuth 2.0 Authorization Code + PKCEで接続でき、`profile`、`read`、`write`、`gateway`、`e2ee` のスコープ付きトークンを利用します。ユーザーは同意画面でアクセスを承認し、接続済みアプリを確認・失効できます。詳しくは[外部アプリとOAuth](/ja/docs/apps)を参照してください。
+
 `/gateway/v1` のWebSocketゲートウェイがリアルタイムストリームを提供します。コミュニティイベントストリーム（イベントと可視性スタブ）、チャンネル購読、タイピング、既読状態、音声ルーム操作を運びます。クライアントはチャンネル履歴をRESTで遅延読み込みし、ゲートウェイのカーソルでライブ配送を受けます。
 
 ## 同期とオフライン動作
@@ -88,7 +90,7 @@ v0.2は、概要、識別子とディスカバリ、イベント、サーバー�
 
 ## バージョニングと拡張
 
-- 記述子はプロトコル版と、`federation.host`、`federation.participant`、`e2ee.mls`、`voice.webrtc`、`discovery.directory` などの機能フラグを広告します。
+- 記述子はプロトコル版と、`federation.host`、`federation.participant`、`e2ee.mls`、`voice.webrtc`、`oauth.pkce`、`discovery.directory` などの機能フラグを広告します。
 - 未知のフィールドやイベント型は設計上許容され、ベンダー拡張は `x-<vendor>-` 名を使います。
 - 予約されたフックには `authority.mode: "replicated"`、`causality`、`actor_signature` の強制、イベント単位のレプリカ証明が含まれます。
 - 破壊的変更はプロトコル版の更新が必要で、追加機能は記述子と機能フラグで交渉します。

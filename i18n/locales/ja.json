@@ -261,7 +261,8 @@
     "navContributing": "コントリビュート",
     "breadcrumbDocs": "Docs",
     "breadcrumbHome": "概要",
-    "versionBadge": "Protocol v0.2 ドラフト"
+    "versionBadge": "Protocol v0.2 ドラフト",
+    "navApps": "外部アプリとOAuth"
   },
   "notFound": {
     "title": "このページはネットワークの外にあります。",

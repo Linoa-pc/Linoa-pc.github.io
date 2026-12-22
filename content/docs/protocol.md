@@ -69,6 +69,8 @@ Requests carry server identity, key ID, timestamp, signature, and protocol versi
 
 Clients connect only to their home server. The REST API under `/api/v1` handles authentication, accounts, devices, communities, channels, messages, reactions, attachments, read state, search, E2EE key packages and mailboxes, notification preferences, voice ICE servers, and admin operations.
 
+Third-party apps can connect through OAuth 2.0 Authorization Code + PKCE with scoped `profile`, `read`, `write`, `gateway`, and `e2ee` tokens. Users approve access on a consent screen and can review or revoke connected apps; see [External apps & OAuth](/docs/apps).
+
 The WebSocket gateway under `/gateway/v1` provides the real-time stream: the community event stream (events and visibility stubs), per-channel subscriptions, typing indicators, read-state updates, and voice room operations. Clients lazily load channel history through REST and use gateway cursors for live delivery.
 
 ## Sync and offline behavior
@@ -88,7 +90,7 @@ Voice rooms are host-authoritative and in-memory per channel. Gateway operations
 
 ## Versioning and extensions
 
-- Descriptors advertise protocol versions and feature flags such as `federation.host`, `federation.participant`, `e2ee.mls`, `voice.webrtc`, and `discovery.directory`.
+- Descriptors advertise protocol versions and feature flags such as `federation.host`, `federation.participant`, `e2ee.mls`, `voice.webrtc`, `oauth.pkce`, and `discovery.directory`.
 - Unknown fields and event types are tolerated by design; vendor extensions use `x-<vendor>-` names.
 - Reserved hooks include `authority.mode: "replicated"`, `causality`, `actor_signature` enforcement, and event-level replica attestations.
 - Breaking changes require a protocol version bump; additive features are negotiated through descriptors and feature flags.

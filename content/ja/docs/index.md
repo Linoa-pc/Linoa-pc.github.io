@@ -45,6 +45,7 @@ Aliceが自分のサーバーにコミュニティ `!gaming@server-a.example` �
 - **[連合](/ja/docs/federation)** — ホストベース連合、リモート参加、可視性スタブ、ホスト移行。
 - **[Protocol v0.2](/ja/docs/protocol)** — 識別子、イベント、署名、redaction、API、ゲートウェイ、拡張。
 - **[セキュリティとプライバシー](/ja/docs/security)** — MLS、デバイス鍵、DM同意、サーバー強化、脅威モデル。
+- **[外部アプリとOAuth](/ja/docs/apps)** — スコープ付きOAuth 2.0アプリを登録し、サードパーティクライアントや連携サービスを作る。
 - **[セルフホスト](/ja/docs/self-hosting)** — Goサーバーの起動、Webクライアントの配信、TURN設定、バックアップ。
 - **[ロードマップ](/ja/docs/roadmap)** — 現在動くもの、次に来るもの、予約された研究項目。
 

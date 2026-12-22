@@ -45,6 +45,7 @@ Because the host owns the canonical log, community state has one clear writer. I
 - **[Federation](/docs/federation)** — Host-based federation, remote membership, visibility stubs, and host migration.
 - **[Protocol v0.2](/docs/protocol)** — Identifiers, events, signatures, redaction, APIs, gateway, and extensions.
 - **[Security & privacy](/docs/security)** — MLS, device keys, DM consent, server hardening, and the threat model.
+- **[External apps & OAuth](/docs/apps)** — Register scoped OAuth 2.0 apps and build third-party clients and integrations.
 - **[Self-hosting](/docs/self-hosting)** — Run the Go server, serve the web client, configure TURN, and back up your deployment.
 - **[Roadmap](/docs/roadmap)** — What works today, what comes next, and what remains reserved.
 

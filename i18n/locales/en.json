@@ -261,7 +261,8 @@
     "navContributing": "Contributing",
     "breadcrumbDocs": "Docs",
     "breadcrumbHome": "Introduction",
-    "versionBadge": "Protocol v0.2 draft"
+    "versionBadge": "Protocol v0.2 draft",
+    "navApps": "External apps & OAuth"
   },
   "notFound": {
     "title": "This page is off the network.",
